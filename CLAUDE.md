@@ -138,8 +138,8 @@ Amadeus Self-Service (chiuso il 17/07/2026) · Kiwi Tequila (solo su invito) · 
 gratis al mese, troppo poche) · Skyscanner (solo partner approvati, ricontrollato il 20/12/2026) ·
 Travelpayouts (prezzi in cache, iscrizione: possibile aggiunta futura per "ovunque") · Volotea diretto
 (anti-robot Incapsula) · easyJet tariffe complete (`routepricing` vuoto senza browser; "Inspire me" dà
-solo date di esempio di sola andata) · AZair (risultati inaffidabili in automatico) · servizi Apify
-(a pagamento).
+solo date di esempio di sola andata) · AZair (risultati inaffidabili in automatico) · Vueling
+(Akamai) · Eurowings e Transavia (Cloudflare) · servizi Apify (a pagamento).
 
 ## Stato e prossimi passi
 

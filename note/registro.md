@@ -7,11 +7,10 @@ Ultimo aggiornamento: 2026-12-20
 ## Stato
 
 - **Obiettivo**: bot personale che controlla ogni ora i prezzi dei voli da VCE e TSF, salva lo storico e avvisa su Telegram solo per gli affari. Ispirato al reel “Radar Voli” di @casti.creates ([post](https://www.instagram.com/p/DhIprsgPI7m)).
-- **Prossimo passo**: controllare il primo giro con Wizz Air sui server di GitHub (riga `Wizz Air: N richieste riuscite`), poi provare altre low cost (Vueling, Transavia, Eurowings…). Google Voli è spento.
+- **Prossimo passo**: il radar legge Ryanair e Wizz Air (anche dai server di GitHub). Per le altre low cost (easyJet, Volotea, Vueling…) l’unica strada gratuita trovata è Travelpayouts, che richiede un’iscrizione di Giovanni: da decidere. Google Voli è spento.
 - **Domande aperte**:
-  - Wizz Air risponde anche dai server di GitHub? Da verificare al primo giro.
+  - Travelpayouts (iscrizione gratuita, prezzi in cache di tutte le compagnie): Giovanni vuole iscriversi?
   - easyJet: usare i prezzi indicativi di “Inspire me” (sola andata, date di esempio) per la ricerca “ovunque”?
-  - Vueling (vola VCE–BCN) ha prezzi pubblici leggibili? Non ancora provato.
   - Riepilogo giornaliero anche come chat Claude (attività programmata)? Rimandato.
 
 ## Vincoli
@@ -99,6 +98,7 @@ Ultimo aggiornamento: 2026-12-20
 * &#91;2026-12-20\] Prova Google Voli con browser automatico (Chromium + Playwright, modulo compilato come una persona: aeroporti, date in formato `30/04/2027`, “Fine”, “Cerca”): il modulo funziona, ma la richiesta dei risultati `GetShoppingResults` torna con `ErrorResponse` e la pagina mostra “Spiacenti. Si è verificato un problema.”. Stesso esito dalla sessione di Claude Code e dai server di GitHub (run 50648565505, ramo di prova, ~3 minuti). Dalla sessione di Claude Code, dopo molte prove, Google ha mostrato anche il reCAPTCHA “traffico insolito”. Indirizzo di ricerca creato dal sito: `/travel/flights/search?tfs=CBwQAhoe…` (campo 2 = 2, data nel campo 2 di ogni tratta).
 * &#91;2026-12-20\] Wizz Air, provato dalla sessione di Claude Code (server di data center, nessuna iscrizione). Versione delle API letta dalla pagina `www.wizzair.com/it-it` → `be.wizzair.com/29.33.0` (`wizzair.com/buildnumber` dà 404). `GET /Api/asset/map?languageCode=it-it` (700 KB): da VCE 36 mete (AGP, AHO, ALC, ATH, BBU, BCN, BIO, BOD, BUD, CAG, CLJ, CRA, CTA, EVN, IAS, KRK, KUT, LCA, LON, LTN, MAD, NAP, OTP, PMO, RMO, SCV, SKP, SSH, SVQ, TIA, TLL, TLV, TSR, VLC, WAW, WSW); da TSF 9 (BBU, CLJ, CRA, IAS, OTP, SCV, SKP, TIA, TSR). `POST /Api/search/timetable` con `flightList` (andata e ritorno), `priceType: "regular"`, `adultCount: 1`: prezzo più basso di ogni giorno e orari. Esempi: VCE→TIA 10/01/2027 17,99 €, 12/01 14,99 €; VCE→BUD marzo 2027 23,99–29,99 €. VCE↔BCN: nessun volo in gen–feb 2027 né dal 25/04 al 10/05/2027. Secondo la libreria Flywizz 0.2.1 (documentazione su PyPI): finestra massima 42 giorni, prezzi nella valuta dell’aeroporto di partenza, giorni senza prezzo (`checkPrice`), ricerca completa `search/search` bloccata da Kasada.
 * &#91;2026-12-20\] Wizz Air, altri dati verificati dal vivo: il prezzo di `search/timetable` è già a persona (con 2 adulti 24,99 invece di 23,99 € in un giorno: è il prezzo per persona della tariffa disponibile per 2); i ritorni da KRK, TIA, TLV, OTP, SKP e BUD arrivano in euro; una finestra di 43 giorni viene accettata (il codice resta a 42); niente numeri di volo. Primo giro reale in una cartella separata (Ryanair + Wizz Air, ricerche di Giovanni): `Ryanair: 30 richieste riuscite`, `Wizz Air: 40 richieste riuscite, 0 fallite`, 1 minuto e 50 secondi; migliori Wizz per “Ovunque”: Tirana da TSF 29,98 €, Budapest 34,98 €, Alicante 39,98 €. Richieste Wizz necessarie per le ricerche attuali: 130 (1 + 3 + 126) → coperte in 4 giri.
+* &#91;2026-12-20\] Primo giro con Wizz Air sui server di GitHub (run 50670239613, modalità normale): `Ryanair: 30 richieste riuscite, 0 fallite`, `Wizz Air: 38 richieste riuscite, 2 fallite` (HTTP 503 su VCE→SCV e VCE→SKP, temporanei), `Messaggi inviati: 1`. Migliori per “Ovunque”: Tirana 29,98 €, Budapest 34,98 €, Alicante 39,98 € (tutti Wizz Air).
 * &#91;2026-12-20\] easyJet: `GET www.easyjet.com/ejcms/cache2m/api/inspireme/getroutedata?currencyId=4&originIata=VCE&sc_lang=en` risponde senza browser: 13 mete da VCE (LYS, NCE, BSL, GVA, AMS, CDG, ORY, BER, BRS, MAN, EDI, LGW, BOD), da 9 a 24 date di sola andata per meta nell’arco di un anno, prezzi come 17,554 € (probabilmente convertiti). `api/routepricing/v3/searchfares/GetAllFaresByDate` risponde ma con elenco vuoto, anche su LGW→BCN.
 
 ## Provato e scartato
@@ -121,6 +121,8 @@ Ultimo aggiornamento: 2026-12-20
 * &#91;2026-12-20\] AZair (motore che riunisce le low cost) — il sito risponde, ma i nomi degli aeroporti vanno presi da un elenco su un altro sito e anche VCE→TIA a gennaio dà “no flights”: per ora non affidabile.
 * &#91;2026-12-20\] easyJet tariffe complete (`routepricing`) — elenchi vuoti senza browser.
 * &#91;2026-12-20\] Servizi Apify per easyJet, Volotea, Wizz Air — a pagamento, esclusi dal vincolo “solo gratis”.
+* &#91;2026-12-20\] Vueling — `www.vueling.com` risponde “Access Denied” (Akamai, HTTP 403) a un server di data center; secondo un servizio Apify anche le sue API bloccano gli indirizzi dei data center.
+* &#91;2026-12-20\] Eurowings e Transavia — `www.eurowings.com` e `www.transavia.com` rispondono con la pagina di controllo Cloudflare (“Just a moment”, HTTP 403).
 
 ## Archivio
 
