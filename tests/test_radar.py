@@ -4,6 +4,7 @@ Avvio:  python -m pytest tests -q
 Usano tests/config_esempio.yaml, non il config.yaml personale.
 """
 
+import dataclasses
 import json
 import random
 import shutil
@@ -18,9 +19,10 @@ PROGETTO = Path(__file__).resolve().parent.parent
 ESEMPIO = Path(__file__).resolve().parent / "config_esempio.yaml"
 sys.path.insert(0, str(PROGETTO))
 
-from radar_voli import (Archivio, ConfigError, GoogleVoli, Offerta, Ryanair,  # noqa: E402
-                        Telegram, _dividi, _interpreta_risposta, carica_config, esegui,
-                        giudizio, id_ricerca, pianifica_google, statistiche)
+from radar_voli import (Archivio, ConfigError, FonteErrore, GoogleVoli, Offerta,  # noqa: E402
+                        Ryanair, Telegram, WizzAir, _dividi, _interpreta_risposta,
+                        carica_config, esegui, giudizio, id_ricerca, pianifica_google,
+                        statistiche)
 
 OGGI = date(2026, 12, 20)
 
@@ -644,3 +646,134 @@ def test_ryanair_prezzo_a_persona(tmp_path):
                                 "2027-03-06T11:00:00", 43.08, 44.70)]}
     [o] = Ryanair(http_get=lambda url, p: totale).interpreta(totale, r)
     assert o.prezzo == 43.89 and "adults=2" in o.link
+
+
+# ---------------- Wizz Air ----------------
+def stazione(iata, nome, paese, collegamenti=(), finta=False):
+    return {"iata": iata, "shortName": nome, "countryCode": paese, "currencyCode": "EUR",
+            "isFakeStation": finta,
+            "connections": [{"iata": c, "isDirectFlight": c != "ZZZ", "isConnected": c == "ZZZ"}
+                            for c in collegamenti]}
+
+
+MAPPA_WIZZ = {"cities": [
+    stazione("VCE", "Venezia", "IT", ["BCN", "BUD", "CAG", "LTN", "LON", "ZZZ"]),
+    stazione("TSF", "Treviso", "IT", ["TIA"]),
+    stazione("BCN", "Barcellona", "ES"), stazione("BUD", "Budapest", "HU"),
+    stazione("CAG", "Cagliari", "IT"), stazione("LTN", "Londra Luton", "GB"),
+    stazione("TIA", "Tirana", "AL"), stazione("LON", "Londra", "GB", finta=True),
+    stazione("ZZZ", "Con scalo", "XX"),
+]}
+
+
+class WizzFinta:
+    """Risponde come le API di Wizz Air: andata e ritorno separati, prezzo per giorno."""
+
+    def __init__(self, mappa_ko=False, stato_orari=200):
+        self.richieste = []
+        self.mappa_ko = mappa_ko
+        self.stato_orari = stato_orari
+
+    def __call__(self, metodo, url, corpo=None):
+        if metodo == "GET" and "asset/map" not in url:
+            return 200, '<script src="https://be.wizzair.com/30.1.0/Api/x.js"></script>'
+        if "asset/map" in url:
+            assert "/30.1.0/" in url
+            return (503, "") if self.mappa_ko else (200, json.dumps(MAPPA_WIZZ))
+        self.richieste.append(corpo)
+        if self.stato_orari != 200:
+            return self.stato_orari, "{}"
+        risposta = {}
+        for chiave, tratta, base, mod in (("outboundFlights", corpo["flightList"][0], 20, 7),
+                                          ("returnFlights", (corpo["flightList"] + [None])[1], 15, 5)):
+            giorni = []
+            if tratta:
+                g = date.fromisoformat(tratta["from"])
+                while g <= date.fromisoformat(tratta["to"]):
+                    if g.weekday() in (0, 2, 4, 5):   # lun, mer, ven, sab
+                        orari = [f"{g}T07:00:00"] + ([f"{g}T18:00:00"] if g.weekday() == 5 else [])
+                        if chiave == "returnFlights":
+                            orari = [f"{g}T21:00:00"]
+                        prezzo = {"amount": base + g.day % mod, "currencyCode": "EUR"}
+                        tipo = "price"
+                        if chiave == "outboundFlights" and str(g) == "2027-03-05":
+                            prezzo, tipo = {"amount": 0, "currencyCode": "EUR"}, "checkPrice"
+                        if chiave == "outboundFlights" and str(g) == "2027-03-12":
+                            prezzo = {"amount": 9000, "currencyCode": "HUF"}
+                        giorni.append({"departureStation": tratta["departureStation"],
+                                       "arrivalStation": tratta["arrivalStation"],
+                                       "departureDate": f"{g}T00:00:00", "price": prezzo,
+                                       "priceType": tipo, "departureDates": orari})
+                    g += timedelta(days=1)
+            risposta[chiave] = giorni
+        return 200, json.dumps(risposta)
+
+
+def test_wizzair_rotte_e_richieste():
+    _, (bcn, lon, ovunque) = carica_config(ESEMPIO)
+    finta = WizzFinta()
+    w = WizzAir(chiedi=finta)
+    assert w.base() == "https://be.wizzair.com/30.1.0/Api"     # versione letta dal sito
+    # niente stazioni finte (LON), voli con scalo (ZZZ) o mete escluse (CAG)
+    assert w.mete(ovunque, "VCE") == ["BCN", "BUD", "LTN"] and w.mete(ovunque, "TSF") == ["TIA"]
+    assert w.mete(lon, "VCE") == ["LTN"] and w.mete(lon, "TSF") == []
+    assert w.mete(dataclasses.replace(ovunque, destinazioni=[], paesi=["es"]), "VCE") == ["BCN"]
+    assert [c.chiave for c in w.compiti(bcn, OGGI)] == ["VCE|BCN|2027-04-30"]
+    compiti = w.compiti(ovunque, OGGI)
+    assert len(w.finestre(ovunque, OGGI)) == 3 and len(compiti) == 3 * 4
+    for c in compiti:   # andata e ritorno stanno sempre in 42 giorni
+        w.esegui(ovunque, c, OGGI)
+    for corpo in finta.richieste:
+        assert corpo["adultCount"] == 1 and len(corpo["flightList"]) == 2
+        for tratta in corpo["flightList"]:
+            giorni = (date.fromisoformat(tratta["to"]) - date.fromisoformat(tratta["from"])).days + 1
+            assert giorni <= 42
+
+
+def test_wizzair_unisce_andata_e_ritorno():
+    _, (bcn, lon, _) = carica_config(ESEMPIO)
+    w = WizzAir(chiedi=WizzFinta())
+    [c] = w.compiti(lon, OGGI)   # VCE→LTN, ven/sab di marzo, 2–3 notti
+    offerte = w.esegui(lon, c, OGGI)
+    # una combinazione per settimana di partenza, la più economica; il 5 marzo
+    # (prezzo non pubblicato) e il 12 marzo (fiorini) non contano
+    assert [(o.andata, o.ritorno, o.prezzo) for o in offerte] == [
+        ("2027-03-06", "2027-03-08T21:00", 44.0),          # sabato: due voli, solo la data
+        ("2027-03-13", "2027-03-15T21:00", 41.0),
+        ("2027-03-19T07:00", "2027-03-22T21:00", 42.0),
+        ("2027-03-26T07:00", "2027-03-29T21:00", 44.0)]
+    o = offerte[0]
+    assert o.compagnia == "Wizz Air" and o.fonte == "wizzair" and o.paese == "gb"
+    assert o.citta == "Londra Luton" and o.scali == 0
+    assert o.link == ("https://www.wizzair.com/it-it/booking/select-flight/"
+                      "VCE/LTN/2027-03-06/2027-03-08/1/0/0/null")
+    # data precisa: solo quella combinazione; prezzo già a persona con 2 adulti
+    due = dataclasses.replace(bcn, passeggeri=2)
+    [c] = w.compiti(due, OGGI)
+    [o] = w.esegui(due, c, OGGI)
+    assert (o.andata, o.ritorno, o.prezzo) == ("2027-04-30T07:00", "2027-05-03T21:00", 40.0)
+    assert w._chiedi.richieste[-1]["adultCount"] == 2 and "/2/0/0/null" in o.link
+    # tratta non servita (400) = nessun prezzo; troppe richieste (429) = guasto
+    assert WizzAir(chiedi=WizzFinta(stato_orari=400)).esegui(lon, c, OGGI) == []
+    with pytest.raises(FonteErrore):
+        WizzAir(chiedi=WizzFinta(stato_orari=429)).esegui(lon, c, OGGI)
+
+
+def test_wizzair_nel_giro(cartella, capsys):
+    tg = Telegram(None, None, invio=lambda m: None)
+    ora = datetime(2026, 12, 20, 10, 17, tzinfo=timezone.utc)
+    assert esegui(cartella, ora, fonti={"wizzair": WizzAir(chiedi=WizzFinta())}, telegram=tg,
+                  attesa=False) == 0
+    assert "Wizz Air: 14 richieste riuscite, 0 fallite" in capsys.readouterr().out
+    dash = json.loads((cartella / "dati" / "dashboard.json").read_text())
+    assert dash["fonti"]["wizzair"]["errori_consecutivi"] == 0
+    lon = dash["ricerche"][1]
+    assert lon["attuale"]["prezzo"] == 41.0 and lon["attuale"]["fonte"] == "wizzair"
+    # mappa delle rotte non disponibile: Wizz Air salta il giro, il radar continua
+    assert esegui(cartella, ora + timedelta(hours=1),
+                  fonti={"wizzair": WizzAir(chiedi=WizzFinta(mappa_ko=True))}, telegram=tg,
+                  attesa=False) == 0
+    assert "rotte non disponibili" in capsys.readouterr().out
+    dash = json.loads((cartella / "dati" / "dashboard.json").read_text())
+    assert dash["fonti"]["wizzair"]["errori_consecutivi"] == 1
+    assert dash["ricerche"][1]["attuale"]["prezzo"] == 41.0   # i prezzi letti restano validi

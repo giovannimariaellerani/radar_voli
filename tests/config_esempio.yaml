@@ -56,7 +56,7 @@ ricerche:
     solo_diretti: true
 
   # ---------------------------------------------------------------
-  # 3) QUALSIASI META SOTTO BUDGET (solo voli Ryanair)
+  # 3) QUALSIASI META SOTTO BUDGET (voli Ryanair e Wizz Air)
   #    Per restringere a uno o più paesi: destinazione: [Spagna, Portogallo]
   # ---------------------------------------------------------------
   - nome: Ovunque sotto 50 euro in primavera

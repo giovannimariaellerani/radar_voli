@@ -65,7 +65,7 @@ L’indirizzo della pagina sarà `https://<tuo-nome-utente>.github.io/<nome-del-
 
 ## Passo 5 · Primo avvio di prova
 
-La prova serve a verificare che Telegram sia collegato e che Ryanair e Google Voli rispondano dai server di GitHub. Questo controllo non ho potuto farlo io: è il momento della verità.
+La prova serve a verificare che Telegram sia collegato e che Ryanair e Wizz Air rispondano dai server di GitHub. Questo controllo non ho potuto farlo io: è il momento della verità.
 
 1. Apri la scheda **Actions**. Se GitHub chiede di abilitare i workflow, conferma.
 2. A sinistra scegli **Radar Voli**, poi a destra **Run workflow**. Lascia `prova` e premi il pulsante verde.
@@ -75,7 +75,7 @@ La prova serve a verificare che Telegram sia collegato e che Ryanair e Google Vo
 | Cosa leggi | Cosa significa |
 | --- | --- |
 | `Ryanair: 30 richieste riuscite, 0 fallite` (il numero dipende dalle ricerche) | Ryanair funziona |
-| `Google Voli: 15 richieste riuscite, 0 fallite` | Google Voli funziona |
+| `Wizz Air: 40 richieste riuscite, 0 fallite` (al massimo 40 per giro) | Wizz Air funziona |
 | `0 richieste riuscite` per una fonte | Quella fonte è bloccata: mandami le righe di errore sopra il conteggio |
 | `Telegram non configurato` | Mancano i segreti, o hanno un nome diverso |
 
@@ -123,9 +123,9 @@ Ogni messaggio ha il link per prenotare e quello a Google Voli con la stessa ric
 
 ## Limiti da conoscere
 
-- **Fonti non ufficiali.** Ryanair e Google Voli sono letti come li legge un browser, gratis ma senza garanzie: se cambiano qualcosa, una fonte può smettere di funzionare. Il radar continua con l’altra e ti avvisa.
-- **“Ovunque” vede solo Ryanair.** Le mete raggiunte solo da easyJet, Wizz o Volotea compaiono nelle ricerche con destinazione precisa, tramite Google Voli.
-- **Date flessibili lunghe richiedono tempo.** Google Voli controlla 15 combinazioni all’ora a rotazione: una finestra di un mese su Londra (128 combinazioni) viene coperta in circa 10 ore.
+- **Fonti non ufficiali.** Ryanair e Wizz Air sono letti come li legge un browser, gratis ma senza garanzie: se cambiano qualcosa, una fonte può smettere di funzionare. Il radar continua con l’altra e ti avvisa. Google Voli è spento dal 20/12/2026 perché non dà prezzi ai server di GitHub.
+- **Mancano easyJet e Volotea.** Il radar legge Ryanair e Wizz Air, anche per “ovunque”. easyJet e Volotea non hanno prezzi leggibili gratis dai server: i loro voli non compaiono.
+- **Le ricerche grandi richiedono tempo.** Wizz Air fa al massimo 40 richieste all’ora, a rotazione: “ovunque” su tre mesi (circa 130 richieste) viene coperto in circa 4 ore.
 - **Solo il volo.** I prezzi sono a persona, senza bagaglio grande, scelta del posto o altri extra. Controllali sempre sul sito prima di prenotare.
 - **Progetto pubblico.** Le rotte che segui e lo storico dei prezzi sono visibili a chi ha il link del progetto.
 
@@ -138,7 +138,7 @@ Ogni messaggio ha il link per prenotare e quello a Google Voli con la stessa ric
 | Nel registro leggi “invio rifiutato (Unauthorized)” | Il token è sbagliato o incompleto: ricopialo da BotFather |
 | Un giro è segnato in rosso | Quasi sempre `config.yaml` non si legge più (rientri o tasto Tab): il messaggio su Telegram dice dove |
 | La pagina dello storico non si apre | Settings → Pages → Source deve essere **GitHub Actions**; poi aspetta il giro successivo |
-| “Ryanair (o Google Voli) non risponde” | Se dura più di un giorno, mandami il messaggio di errore: probabilmente la fonte è cambiata |
+| “Ryanair (o Wizz Air) non risponde” | Se dura più di un giorno, mandami il messaggio di errore: probabilmente la fonte è cambiata |
 | I controlli si sono fermati da soli | In Actions, se compare il pulsante **Enable workflow**, premilo |
 | Vuoi fermare il radar | Actions → Radar Voli → menu **…** → **Disable workflow** |
 
