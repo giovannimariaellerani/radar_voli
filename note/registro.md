@@ -7,9 +7,11 @@ Ultimo aggiornamento: 2026-12-20
 ## Stato
 
 - **Obiettivo**: bot personale che controlla ogni ora i prezzi dei voli da VCE e TSF, salva lo storico e avvisa su Telegram solo per gli affari. Ispirato al reel “Radar Voli” di @casti.creates ([post](https://www.instagram.com/p/DhIprsgPI7m)).
-- **Prossimo passo**: decidere se cercare un’altra fonte gratuita per le compagnie diverse da Ryanair (easyJet, Volotea, Wizz Air…). Google Voli è spento: rifiuta i prezzi ai server di GitHub anche con il browser automatico. Il radar va avanti con Ryanair.
+- **Prossimo passo**: decidere se aggiungere Wizz Air come terza fonte. È gratuita, senza iscrizione, e dà i prezzi giorno per giorno a un server di data center (provato dalla sessione di Claude Code). Google Voli è spento; il radar va avanti con Ryanair.
 - **Domande aperte**:
-  - Esiste una fonte gratuita per le compagnie diverse da Ryanair che risponda dai server di GitHub? Da valutare (Wizz Air, Travelpayouts…).
+  - Wizz Air risponde anche dai server di GitHub? Da provare con un giro.
+  - easyJet: usare i prezzi indicativi di “Inspire me” (sola andata, date di esempio) per la ricerca “ovunque”?
+  - Vueling (vola VCE–BCN) ha prezzi pubblici leggibili? Non ancora provato.
   - Riepilogo giornaliero anche come chat Claude (attività programmata)? Rimandato.
 
 ## Vincoli
@@ -91,9 +93,11 @@ Ultimo aggiornamento: 2026-12-20
 * &#91;2026-12-20\] Primo giro di prova dopo l’allineamento (run 50644308164, modalità prova): `Ryanair: 30 richieste riuscite, 0 fallite`; `Google Voli: 0 richieste riuscite, 3 fallite, 12 saltate perché la fonte non risponde` con `IndexError: list index out of range`; `Messaggi inviati: 5`; storico salvato e pagina pubblicata.
 * &#91;2026-12-20\] Ryanair, stesso volo VCE→BCN 11–13 mar 2027: 1 adulto andata 27,29 + ritorno 18,99 = 46,28 €; 2 adulti 54,58 + 37,98 = 92,56 €.
 * &#91;2026-12-20\] Errore Google riprodotto: `fast_flights/parser.py` riga 59, `payload[7][1][0]`. La pagina ricevuta è quella iniziale di Google Voli (titolo “Trova voli economici nel mondo…”), con le date lette e gli aeroporti vuoti; `ds:1` di 204 caratteri. Con l’indirizzo `/travel/flights/search` e gli aeroporti nel formato del sito (`{1: 1, 2: "VCE"}`) a volte arriva una pagina di risultati con `errorHasStatus: true`, a volte senza `ds:1`.
-* &#91;2026-12-20\] Ambiente cloud personale “radar_voli” per le sessioni di Claude Code: rete aperta verso `www.google.com`, `consent.google.com`, `www.gstatic.com`, `services-api.ryanair.com`; script di preparazione `pip install -q -r requirements-dev.txt` (non ancora provato in una sessione nuova).
+* &#91;2026-12-20\] Ambiente cloud personale “radar_voli” per le sessioni di Claude Code: rete aperta verso `www.google.com`, `consent.google.com`, `www.gstatic.com`, `services-api.ryanair.com`; script di preparazione `pip install -q -r requirements-dev.txt` (non ancora provato in una sessione nuova). Aggiunti poi per le prove delle compagnie: `wizzair.com`, `www.wizzair.com`, `be.wizzair.com`, `azair.eu`, `www.azair.eu`, `www.easyjet.com`, `www.volotea.com`.
 * &#91;2026-12-20\] Correzione Ryanair confermata dal giro 50646771050: “Barcellona un weekend” 46,28 € a persona (prima 92,56).
 * &#91;2026-12-20\] Prova Google Voli con browser automatico (Chromium + Playwright, modulo compilato come una persona: aeroporti, date in formato `30/04/2027`, “Fine”, “Cerca”): il modulo funziona, ma la richiesta dei risultati `GetShoppingResults` torna con `ErrorResponse` e la pagina mostra “Spiacenti. Si è verificato un problema.”. Stesso esito dalla sessione di Claude Code e dai server di GitHub (run 50648565505, ramo di prova, ~3 minuti). Dalla sessione di Claude Code, dopo molte prove, Google ha mostrato anche il reCAPTCHA “traffico insolito”. Indirizzo di ricerca creato dal sito: `/travel/flights/search?tfs=CBwQAhoe…` (campo 2 = 2, data nel campo 2 di ogni tratta).
+* &#91;2026-12-20\] Wizz Air, provato dalla sessione di Claude Code (server di data center, nessuna iscrizione). Versione delle API letta dalla pagina `www.wizzair.com/it-it` → `be.wizzair.com/29.33.0` (`wizzair.com/buildnumber` dà 404). `GET /Api/asset/map?languageCode=it-it` (700 KB): da VCE 36 mete (AGP, AHO, ALC, ATH, BBU, BCN, BIO, BOD, BUD, CAG, CLJ, CRA, CTA, EVN, IAS, KRK, KUT, LCA, LON, LTN, MAD, NAP, OTP, PMO, RMO, SCV, SKP, SSH, SVQ, TIA, TLL, TLV, TSR, VLC, WAW, WSW); da TSF 9 (BBU, CLJ, CRA, IAS, OTP, SCV, SKP, TIA, TSR). `POST /Api/search/timetable` con `flightList` (andata e ritorno), `priceType: "regular"`, `adultCount: 1`: prezzo più basso di ogni giorno e orari. Esempi: VCE→TIA 10/01/2027 17,99 €, 12/01 14,99 €; VCE→BUD marzo 2027 23,99–29,99 €. VCE↔BCN: nessun volo in gen–feb 2027 né dal 25/04 al 10/05/2027. Secondo la libreria Flywizz 0.2.1 (documentazione su PyPI): finestra massima 42 giorni, prezzi nella valuta dell’aeroporto di partenza, giorni senza prezzo (`checkPrice`), ricerca completa `search/search` bloccata da Kasada.
+* &#91;2026-12-20\] easyJet: `GET www.easyjet.com/ejcms/cache2m/api/inspireme/getroutedata?currencyId=4&originIata=VCE&sc_lang=en` risponde senza browser: 13 mete da VCE (LYS, NCE, BSL, GVA, AMS, CDG, ORY, BER, BRS, MAN, EDI, LGW, BOD), da 9 a 24 date di sola andata per meta nell’arco di un anno, prezzi come 17,554 € (probabilmente convertiti). `api/routepricing/v3/searchfares/GetAllFaresByDate` risponde ma con elenco vuoto, anche su LGW→BCN.
 
 ## Provato e scartato
 
@@ -110,6 +114,11 @@ Ultimo aggiornamento: 2026-12-20
 * &#91;2026-12-20\] Integrazioni di `fast-flights` Bright Data e SearchApi — a pagamento, escluse dal vincolo “solo gratis”.
 * &#91;2026-12-20\] Aeroporti nel formato del sito (`{1: 1, 2: codice}`) e indirizzo `/search` — risposte di Google incostanti, nessun volo letto.
 * &#91;2026-12-20\] Google Voli con browser automatico (Chromium) sui server di GitHub — Google rifiuta i risultati ai server dei data center (`ErrorResponse` in `GetShoppingResults`): il browser non basta. Riprovare solo con un modo per uscire da un indirizzo non da data center.
+* &#91;2026-12-20\] Volotea diretto — `www.volotea.com` risponde con la pagina di controllo anti-robot Incapsula.
+* &#91;2026-12-20\] Skyscanner — ricontrollato: la Travel API è solo per partner approvati (requisito indicato: almeno 100.000 utenti attivi al mese); le alternative trovate (RapidAPI, Apify) sono a pagamento o limitate.
+* &#91;2026-12-20\] AZair (motore che riunisce le low cost) — il sito risponde, ma i nomi degli aeroporti vanno presi da un elenco su un altro sito e anche VCE→TIA a gennaio dà “no flights”: per ora non affidabile.
+* &#91;2026-12-20\] easyJet tariffe complete (`routepricing`) — elenchi vuoti senza browser.
+* &#91;2026-12-20\] Servizi Apify per easyJet, Volotea, Wizz Air — a pagamento, esclusi dal vincolo “solo gratis”.
 
 ## Archivio
 
