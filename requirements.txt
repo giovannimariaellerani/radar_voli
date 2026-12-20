@@ -1,5 +1,6 @@
 fast-flights==3.1.0
 primp==2.0.2
+typing_extensions   # serve a fast-flights 3.1.0 ma non viene installato da solo
 PyYAML>=6.0
 requests>=2.31
 tzdata

@@ -33,7 +33,7 @@
   .chip.ok::before { content: "●"; color: var(--good); margin-right: 6px; }
   .chip.ko::before { content: "●"; color: var(--bad); margin-right: 6px; }
   .chip.off::before { content: "○"; margin-right: 6px; }
-  .toolbar { display: flex; gap: 6px; margin: 0 0 18px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 18px; }
   .toolbar button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px;
                     border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
   .toolbar button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -66,6 +66,15 @@
   a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
   .links a { white-space: nowrap; margin-right: 10px; }
   .copertura { font-size: 12px; color: var(--muted); margin: 10px 0 2px; }
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 7px; border-radius: 999px;
+          white-space: nowrap; margin-top: 3px; background: var(--bg); color: var(--muted); }
+  .pill.top { background: var(--good); color: var(--card); }
+  .pill.ok { background: var(--good-soft); color: var(--good); }
+  .pill.bad { background: var(--bad-soft); color: var(--bad); }
+  .nuova { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em;
+           color: var(--accent); border: 1px solid var(--accent); border-radius: 4px; padding: 0 4px; margin-left: 6px; }
+  .toolbar .sep { width: 1px; background: var(--line); margin: 2px 6px; }
+  .toolbar .lab { font-size: 12px; color: var(--muted); align-self: center; margin-right: 2px; }
   .vuoto { color: var(--muted); padding: 18px 0 8px; }
   footer { color: var(--muted); font-size: 13px; margin-top: 28px; line-height: 1.7; }
   @media (max-width: 720px) {
@@ -106,10 +115,16 @@
     <div class="chips" id="fonti"></div>
   </header>
 
-  <div class="toolbar" role="group" aria-label="Periodo del grafico">
+  <div class="toolbar">
+    <span class="lab">Grafico</span>
     <button data-giorni="7">7 giorni</button>
     <button data-giorni="30" aria-pressed="true">30 giorni</button>
     <button data-giorni="0">Tutto</button>
+    <span class="sep" aria-hidden="true"></span>
+    <span class="lab">Offerte</span>
+    <button data-ordine="convenienza">Più convenienti</button>
+    <button data-ordine="prezzo" aria-pressed="true">Prezzo</button>
+    <button data-ordine="data">Data</button>
   </div>
 
   <main id="ricerche"></main>
@@ -123,9 +138,23 @@ const TZ = "Europe/Rome";
 const fmtData = new Intl.DateTimeFormat("it-IT", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" });
 const fmtOra = new Intl.DateTimeFormat("it-IT", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
 const fmtBreve = new Intl.DateTimeFormat("it-IT", { timeZone: TZ, day: "2-digit", month: "2-digit" });
-const TIPI = { esatta: "Date precise", flessibile: "Date flessibili", ovunque: "Ovunque" };
+const TIPI = { esatta: "Date precise", flessibile: "Date flessibili", ovunque: "Ovunque", paesi: "Paesi" };
 const FONTI = { ryanair: "Ryanair", google: "Google Voli" };
 let periodo = 30, dati = null, storico = {}, grafici = [];
+let ordine = "prezzo";
+try { ordine = localStorage.getItem("radar-ordine") || "prezzo"; } catch (e) {}
+const ORDINI = {
+  convenienza: (a, b) => (b.sconto ?? -999) - (a.sconto ?? -999) || a.prezzo - b.prezzo,
+  prezzo: (a, b) => a.prezzo - b.prezzo,
+  data: (a, b) => a.andata.localeCompare(b.andata),
+};
+function pill(o) {
+  if (o.sconto === null || o.sconto === undefined) return "";
+  const cls = o.sconto >= 20 ? "top" : o.sconto >= 8 ? "ok" : o.sconto <= -8 ? "bad" : "";
+  const segno = o.sconto >= 0 ? "−" : "+";
+  const perc = Math.abs(Math.round(o.sconto));
+  return `<span class="pill ${cls}" title="Media della tratta: ${euro(o.media_tratta)}">${esc(o.giudizio)}${perc ? ` ${segno}${perc}%` : ""}</span>`;
+}
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -207,17 +236,17 @@ function scheda(r) {
     <div class="kpis">
       <div class="kpi main ${a && a.sotto_budget ? "sotto" : ""}">
         <div class="l">Prezzo migliore ora${a && a.sotto_budget ? " · sotto budget" : ""}</div>
-        <div class="v">${a ? euro(a.prezzo) : "–"}</div>${delta}
+        <div class="v">${a ? euro(a.prezzo) : "–"}</div>${a ? pill(a) : ""}${delta}
       </div>
       <div class="kpi"><div class="l">Budget</div><div class="v">${euro(r.budget)}</div></div>
-      <div class="kpi"><div class="l">Media ${dati.impostazioni.giorni_media} gg</div><div class="v">${euro(r.media)}</div></div>
+      <div class="kpi"><div class="l">Media del migliore</div><div class="v">${euro(r.media)}</div></div>
       <div class="kpi"><div class="l">Minimo storico</div><div class="v">${euro(r.minimo)}</div></div>
       <div class="kpi"><div class="l">Controlli</div><div class="v">${r.n || 0}</div></div>
     </div>`;
 
   let righe = "";
   if (r.offerte && r.offerte.length) {
-    righe = r.offerte.map(o => {
+    righe = [...r.offerte].sort(ORDINI[ordine] || ORDINI.prezzo).map(o => {
       const n = notti(o.andata, o.ritorno);
       const date = o.ritorno
         ? `${giornoVolo(o.andata, true)} → ${giornoVolo(o.ritorno, o.ritorno.length > 10)}<div class="s">${n} ${n === 1 ? "notte" : "notti"}</div>`
@@ -227,10 +256,10 @@ function scheda(r) {
         : `<a href="${esc(o.link)}" target="_blank" rel="noopener">Prenota</a><a href="${esc(o.link_google)}" target="_blank" rel="noopener">Google Voli</a>`;
       const scali = o.scali === 0 ? "diretto" : o.scali ? `${o.scali} scal${o.scali === 1 ? "o" : "i"}` : "";
       return `<tr>
-        <td class="v"><b>${esc(o.origine)} → ${esc(r.tipo === "ovunque" ? o.citta : o.destinazione_nome)}</b> <span class="s">${esc(o.destinazione)}</span>
+        <td class="v"><b>${esc(o.origine)} → ${esc(r.tipo === "ovunque" || r.tipo === "paesi" ? o.citta : o.destinazione_nome)}</b> <span class="s">${esc(o.destinazione)}</span>${o.nuova ? '<span class="nuova">nuova</span>' : ""}
             <div class="s">${esc([o.compagnia, scali, FONTI[o.fonte] ? "via " + FONTI[o.fonte] : ""].filter(Boolean).join(" · "))}</div></td>
         <td class="d">${date}</td>
-        <td class="p ${o.prezzo <= r.budget ? "sotto" : ""}">${euro(o.prezzo)}</td>
+        <td class="p ${o.prezzo <= r.budget ? "sotto" : ""}">${euro(o.prezzo)}<br>${pill(o)}</td>
         <td class="links">${links}</td></tr>`;
     }).join("");
     righe = `<table><thead><tr><th>Volo</th><th class="d">Date</th><th style="text-align:right">Prezzo</th><th></th></tr></thead><tbody>${righe}</tbody></table>`;
@@ -321,19 +350,33 @@ async function avvia() {
     return;
   }
   intestazione();
-  const ordine = { attiva: 0, "in pausa": 1, scaduta: 2 };
-  const ricerche = [...dati.ricerche].sort((a, b) => (ordine[a.stato] ?? 3) - (ordine[b.stato] ?? 3));
-  contenitore.innerHTML = ricerche.map(scheda).join("") ||
+  mostra();
+}
+
+function mostra() {
+  const peso = { attiva: 0, "in pausa": 1, scaduta: 2 };
+  const ricerche = [...dati.ricerche].sort((a, b) => (peso[a.stato] ?? 3) - (peso[b.stato] ?? 3));
+  document.getElementById("ricerche").innerHTML = ricerche.map(scheda).join("") ||
     `<section class="card"><div class="vuoto">Nessuna ricerca nel config.</div></section>`;
   disegna();
 }
 
-document.querySelectorAll(".toolbar button").forEach(b => b.addEventListener("click", () => {
-  document.querySelectorAll(".toolbar button").forEach(x => x.setAttribute("aria-pressed", "false"));
+document.querySelectorAll("[data-giorni]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-giorni]").forEach(x => x.setAttribute("aria-pressed", "false"));
   b.setAttribute("aria-pressed", "true");
   periodo = Number(b.dataset.giorni);
   if (dati) disegna();
 }));
+function segnaOrdine() {
+  document.querySelectorAll("[data-ordine]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.ordine === ordine)));
+}
+document.querySelectorAll("[data-ordine]").forEach(b => b.addEventListener("click", () => {
+  ordine = b.dataset.ordine;
+  try { localStorage.setItem("radar-ordine", ordine); } catch (e) {}
+  segnaOrdine();
+  if (dati) mostra();
+}));
+segnaOrdine();
 avvia();
 </script>
 </body>

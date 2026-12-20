@@ -17,10 +17,10 @@
 
 impostazioni:
   ora_riepilogo: 7            # ora italiana del riepilogo giornaliero
-  sotto_media_percento: 20    # avviso se il prezzo è almeno 20% sotto la media
-  giorni_media: 60            # la media usa i prezzi degli ultimi 60 giorni
-  controlli_minimi: 24        # controlli necessari prima di usare media e minimo storico
-  fonti: [ryanair, google, skyscanner]    # togline una per non usarla più
+  sotto_media_percento: 20    # avviso anche fuori budget se il volo è almeno 20% sotto la media della sua tratta
+  giorni_media: 60            # le medie usano i prezzi visti negli ultimi 60 giorni
+  controlli_minimi: 24        # controlli necessari prima di segnalare un nuovo minimo storico
+  fonti: [ryanair, google]    # togline una per non usarla più
   google_max_per_controllo: 15  # richieste a Google Voli per ogni giro orario
 
 ricerche:

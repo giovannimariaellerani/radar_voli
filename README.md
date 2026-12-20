@@ -13,7 +13,7 @@ Dal controllo successivo il radar usa i nuovi valori.
 |---|---|---|
 | `nome` | Nome della ricerca (deve essere unico) | `Londra un weekend di marzo` |
 | `partenze` | Aeroporti di partenza | `[VCE, TSF]` |
-| `destinazione` | Aeroporto, città (`LON`, `PAR`, `MIL`, `ROM`, `BRU`...), elenco, oppure `ovunque` | `BCN` · `LON` · `[STN, LTN]` |
+| `destinazione` | Aeroporto, città (`LON`, `PAR`, `MIL`, `ROM`, `BRU`...), paese, elenco, oppure `ovunque` | `BCN` · `LON` · `Spagna` · `[Spagna, Portogallo]` |
 | `andata` + `ritorno` | Date precise (senza `ritorno` = solo andata) | `2027-04-30` |
 | `andata_dal` + `andata_al` | Finestra in cui puoi partire | `2027-03-01` / `2027-03-31` |
 | `notti` | Durata del viaggio, minimo e massimo (senza = solo andata) | `[2, 3]` |
@@ -21,7 +21,7 @@ Dal controllo successivo il radar usa i nuovi valori.
 | `budget` | Euro a persona, andata e ritorno | `60` |
 | `passeggeri` | Da 1 a 9 (di default 1) | `2` |
 | `solo_diretti` | `true` o `false` (di default `true`) | `true` |
-| `escludi` | Solo per `ovunque`: mete da ignorare | `[CAG, PMO]` |
+| `escludi` | Per `ovunque` e paesi: aeroporti da ignorare | `[CAG, PMO]` |
 | `attiva` | `false` per mettere in pausa | `false` |
 
 Se cambi nome, date, mete, partenze o notti, lo storico di quella ricerca riparte da zero.
@@ -31,22 +31,30 @@ Se il file contiene un errore, il radar si ferma e ti scrive su Telegram cosa co
 
 ## Quando ti scrive
 
-- **Sotto budget**: il prezzo migliore è sotto il budget della ricerca.
-- **Molto sotto la media**: almeno il 25% sotto la media degli ultimi 30 giorni.
-- **Nuovo minimo storico**: il prezzo più basso mai visto per quella ricerca.
-- **Riepilogo giornaliero**: ogni mattina alle 8, con prezzo attuale, media, minimo e tendenza.
+Ogni volo viene confrontato con la **media della sua tratta**: i prezzi visti negli ultimi
+30 giorni per lo stesso percorso, con partenze entro 45 giorni prima o dopo. Ne esce un giudizio:
+*Affare eccezionale* (almeno 35% sotto la media), *Ottimo prezzo* (20%), *Sotto la media* (8%),
+*Nella media*, *Sopra la media*.
 
-Media e minimo storico entrano in gioco dopo 24 controlli (circa un giorno).
-Lo stesso affare non viene ripetuto: ti riscrive solo se il prezzo scende ancora
-(almeno 5%, oppure 10% per le singole mete della ricerca "ovunque").
+- **Affare trovato**: un volo sotto il tuo budget, oppure almeno 20% sotto la media della sua tratta
+  anche se supera il budget.
+- **Prezzo sceso (era X €)**: un volo già segnalato che costa almeno il 10% in meno.
+- **Nuovo minimo storico**: il prezzo più basso mai visto per quella ricerca (dopo 24 controlli).
+- **Riepilogo giornaliero**: ogni mattina, con prezzo attuale, giudizio e tendenza.
+
+Fino a 3 voli da segnalare arrivano in messaggi separati; se sono di più, un solo elenco con i
+5 più convenienti rispetto alla media. Nelle ricerche "ovunque" e per paese si ragiona meta per meta.
 Se una fonte non risponde per 6 ore di fila ti avvisa, e ti avvisa di nuovo quando torna.
+Ogni richiesta viene ritentata fino a 3 volte prima di darla per fallita; se le prime 3
+richieste a una fonte falliscono tutte, in quel giro il radar salta le altre.
 
 Le soglie si cambiano nella sezione `impostazioni` di `config.yaml`.
 
 ## Da dove prende i prezzi
 
 - **Ryanair**: l'API pubblica delle tariffe del sito ryanair.com. Copre la ricerca
-  "ovunque" e tutte le finestre di date con una sola richiesta.
+  "ovunque" e quella per paese. Il periodo viene diviso in blocchi di 14 giorni, una richiesta
+  per blocco: più date proposte e più prezzi per calcolare le medie.
 - **Google Voli**: tramite la libreria open source `fast-flights`. Copre tutte le
   compagnie (easyJet, Wizz, Volotea, ITA...). Per le date flessibili controlla
   15 combinazioni a ogni giro, a rotazione, e le copre tutte in qualche ora.
@@ -58,7 +66,7 @@ verificali sempre sul sito prima di prenotare.
 ## Pagina dello storico
 
 Grafici e offerte attuali sono su GitHub Pages, all'indirizzo
-`https://<tuo-nome-utente>.github.io/radar-voli/`. Si aggiorna a ogni giro.
+`https://<tuo-nome-utente>.github.io/<nome-del-progetto>/`. Si aggiorna a ogni giro.
 
 ## Controllo a mano
 
@@ -76,8 +84,11 @@ messaggio di test e il riepilogo.
 
 ## File
 
+Tutti i file stanno al primo livello del progetto, senza cartelle da caricare:
+
 - `config.yaml`: le tue ricerche (l'unico file da modificare)
-- `radar/`: il codice del radar
-- `docs/index.html`: la pagina dello storico
-- `docs/data/`: storico dei prezzi e stato, scritti dal radar
-- `.github/workflows/radar.yml`: l'orario dei controlli
+- `radar_voli.py`: tutto il codice del radar
+- `index.html`: la pagina dello storico
+- `requirements.txt`: le librerie da installare
+- `.github/workflows/radar.yml`: l'orario dei controlli (si crea dal sito di GitHub)
+- `dati/`: storico dei prezzi, medie delle tratte e stato, creata e aggiornata dal radar

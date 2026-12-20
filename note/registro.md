@@ -1,0 +1,89 @@
+# Registro — Radar Voli
+
+Dec 20, 2026 · @Giovanni
+
+## Stato
+
+- **Obiettivo**: bot personale che controlla ogni ora i prezzi dei voli da VCE e TSF, salva lo storico e avvisa su Telegram solo per gli affari. Ispirato al reel “Radar Voli” di @casti.creates ([post](https://www.instagram.com/p/DhIprsgPI7m)).
+- **Prossimo passo**: nel repo `giovannimariaellerani/radar_voli` Giovanni (1) carica `radar_voli.py` e index.html della versione con i miglioramenti AIR, (2) sostituisce il contenuto di `.github/workflows/radar.yml` con la nuova Appendice della [guida](https://claude.ai/artifact/HThrCbAxs8zkqhTNnGyY9W), (3) in `config.yaml` riporta `fonti: [ryanair, google]` togliendo `skyscanner`, (4) lancia la prova e riporta le righe “richieste riuscite / fallite”.
+- **Domande aperte**:
+  - Ryanair e Google Voli rispondono dai server di GitHub? Non ancora verificato.
+  - Segreti Telegram e GitHub Pages (Source: GitHub Actions) già configurati? Non confermato.
+  - Riepilogo giornaliero anche come chat Claude (attività programmata)? Rimandato.
+  - Pulizia facoltativa dei file vecchi nella radice del repo (`__init__.py`, `__main__.py`, `alerts.py`, `config.py`, `google.py`, `model.py`, `radar.py`, `ryanair.py`, `store.py`, `telegram.py`, `util.py`, `radar.yml`).
+
+## Vincoli
+
+- Solo fonti di dati gratuite.
+- Gira su GitHub Actions, attivo giorno e notte a PC spento.
+- Partenze: Venezia (VCE) e Treviso (TSF).
+- Tipi di ricerca: date precise, meta precisa con date flessibili, qualsiasi meta sotto budget.
+- Le ricerche si cambiano modificando `config.yaml`, non con comandi Telegram.
+- Esperienza di Giovanni con GitHub: “me la cavo con una guida”.
+- Il token Telegram non va mai in chat né nei file: solo nei segreti di GitHub.
+
+## Decisioni
+
+- &#91;2026-12-20\] Fonti: API tariffe Ryanair (farfnd v4) + Google Voli tramite la libreria fast-flights 3.1.0 — sono le uniche gratuite che reggono un controllo orario.
+- &#91;2026-12-20\] La ricerca “ovunque” usa solo Ryanair; Google Voli serve le ricerche con destinazione precisa.
+- &#91;2026-12-20\] Avvisi: sotto budget; almeno 25% sotto la media degli ultimi 30 giorni; nuovo minimo storico; riepilogo giornaliero alle 8 (ora italiana). Media e minimo attivi dopo 24 controlli.
+- &#91;2026-12-20\] Anti-ripetizione: nuovo avviso solo con calo ≥ 5% (minimo 1 €) sul prezzo migliore; ≥ 10% (minimo 2 €) per le singole mete della ricerca “ovunque”; il ricordo di un avviso scade dopo 14 giorni.
+- &#91;2026-12-20\] Avviso “fonte non risponde” dopo 6 giri falliti di fila, e messaggio quando torna.
+- &#91;2026-12-20\] Notifiche su Telegram, come nel reel.
+- &#91;2026-12-20\] Budget espresso a persona, andata e ritorno.
+- &#91;2026-12-20\] Repository pubblico: minuti di Actions illimitati e GitHub Pages gratis.
+- &#91;2026-12-20\] Pagina dello storico pubblicata con deploy via Actions (Settings → Pages → Source: GitHub Actions).
+- &#91;2026-12-20\] Se una ricerca cambia nome, date, mete, partenze o notti, il suo storico riparte da zero; il budget no.
+
+* &#91;2026-12-20\] Struttura a file unico: tutto il codice in `radar_voli.py` alla radice, pagina in `index.html` alla radice, dati in `dati/`; il workflow avvia `python -I radar_voli.py` e assembla la pagina in `_site/`. Motivo: dal sito di GitHub Giovanni non riesce a caricare cartelle (prima: pacchetto `radar/` + `docs/`).
+
+- &#91;2026-12-20\] Personalizzazione: partenze solo VCE e TSF; nessun vincolo sugli orari dei voli; avvisi inviati subito anche di notte; la ricerca “Barcellona ponte del 1° maggio” resta. Nessuna modifica al codice necessaria.
+
+* &#91;2026-12-20\] Dal progetto “Radar Voli · AIR, Tool N° 001” (app locale Windows di un conoscente, solo Ryanair) Giovanni ha scelto di adottare: destinazione per paese (`arrivalCountryCode`, verificato dal vivo); media della tratta con giudizio; finestre Ryanair di 14 giorni; avviso “Prezzo sceso (era X €)” per singolo volo; nuovi tentativi su errore; ordinamento e offerte nuove nella pagina. Scartati: orizzonte mobile, @userinfobot nella guida.
+* &#91;2026-12-20\] Nuova logica avvisi: un volo è “interessante” se ≤ budget oppure ≥ `sotto_media_percento` sotto la media della sua tratta; ogni volo (o meta, per ovunque/paesi) si segnala una volta e poi solo con calo ≥ 10% (minimo 1 €, 2 € per meta); ricordo 14 giorni; ≤ 3 voli = messaggi singoli, di più = un elenco con i 5 più convenienti. Il vecchio avviso “sotto la media della ricerca” è sostituito (prima: media del prezzo migliore della ricerca).
+* &#91;2026-12-20\] Freno: se le prime 3 richieste di una fonte in un giro falliscono tutte, le altre si saltano (un giro senza rete passa da oltre 5 minuti a 40 secondi).
+
+## Dati esatti
+
+- Pacchetto consegnato in chat: `radar-voli.zip`. File da modificare: solo `config.yaml`.
+- Cron: `17 * * * *` (ogni ora al minuto 17); timeout 15 min; Python 3.12.
+- Actions: `actions/checkout@v6`, `actions/setup-python@v6`, `actions/upload-pages-artifact@v5`, `actions/deploy-pages@v5`.
+- `requirements.txt`: `fast-flights==3.1.0`, `primp==2.0.2`, `PyYAML>=6.0`, `requests>=2.31`, `tzdata`.
+- Segreti GitHub: `TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID`. Workflow manuale con input `modalita`: `prova` | `normale`.
+- Endpoint Ryanair: `https://services-api.ryanair.com/farfnd/v4/roundTripFares` e `.../oneWayFares`. Parametri usati: `market=it-it`, `currency=EUR`, `adultPaxCount`, `durationFrom`/`durationTo`, `outboundDepartureDaysOfWeek=FRIDAY,SATURDAY`, `arrivalAirportIataCode`. `limit=100` rifiutato (`InvalidLimit`). Risposta ordinata per prezzo, al massimo circa 25 mete, una tariffa (la più bassa) per meta.
+- Verifica del 2026-12-20 dal browser: VCE→LTN andata e ritorno 4–6 mar 2027 a 43,89 €; filtro venerdì/sabato funzionante.
+- Google Voli: 15 richieste per giro (`google_max_per_controllo`), a rotazione; le ricerche con ≤ 4 combinazioni sono controllate a ogni giro. Prezzo Google = totale per tutti i passeggeri, diviso per persona.
+- Validità dei prezzi salvati: Ryanair 6 h, Google 48 h. Pausa tra richieste: Ryanair 0,8–2 s, Google 2–4,5 s.
+- Codici città: LON = STN, LTN, LGW, LHR · PAR = CDG, ORY, BVA · MIL = MXP, LIN, BGY · ROM = FCO, CIA · BRU = BRU, CRL · STO = ARN, NYO · OSL = OSL, TRF · BUH = OTP · NYC = JFK, EWR · TYO = HND, NRT · VEN = VCE, TSF.
+- Dati salvati in `docs/data/`: `storico.csv` (una riga per ricerca per giro), `stato.json`, `cache.json`, `dashboard.json`.
+- ID ricerca = slug del nome + impronta di partenze, destinazioni, date, notti, giorni, passeggeri, solo\_diretti.
+- Prove offline: 14 test superati, compresa una simulazione di 72 ore (riepiloghi alle 08:17, avviso guasto al 6° giro fallito, ripresa, minimo storico).
+- Pagina dello storico: `https://<nome-utente>.github.io/radar-voli/`.
+
+* Repo di Giovanni: `giovannimariaellerani/radar_voli` (pubblico, nome con trattino basso); pagina: `https://giovannimariaellerani.github.io/radar_voli/`.
+* Workflow v2: `python -I radar_voli.py` (`-I` serve perché un `google.py` nella radice oscura il pacchetto `google.protobuf` usato da fast-flights: verificato, senza `-I` Google fallisce con ImportError); `git add dati`; pagina = `index.html` + `dati/` copiati in `_site/data/`; `upload-pages-artifact` con `path: _site`.
+* Prove offline sul file unico: 14 test superati.
+
+- `config.yaml` di Giovanni (commit del 2026-12-20, 12:47): `ora_riepilogo: 7`, `sotto_media_percento: 20`, `giorni_media: 60`, `fonti: [ryanair, google, skyscanner]` (skyscanner non valido, da togliere). Ricerche: “Barcellona ponte del 1° maggio” (VCE, TSF → BCN, 30 apr – 3 mag 2027, budget 90, 1 persona); “Barcellona un weekend” (VCE, TSF → BCN, partenza 1 mar – 31 mag 2027, 2–3 notti, gio/ven/sab, budget 60 a persona, 2 persone); “Ovunque sotto 50 euro in primavera” (TSF, VCE → ovunque, partenza 1 mag – 31 lug 2027, 2–7 notti, budget 70, escludi CAG).
+
+* Media della tratta: file `dati/tratte.csv` (giorno, origine, destinazione, tipo ar/sa, settimana di partenza, prezzo minimo del giorno); media su partenze entro ±45 giorni, osservate negli ultimi `giorni_media` giorni, minimo 3 prezzi. Giudizio: ≥35% Affare eccezionale, ≥20% Ottimo prezzo, ≥8% Sotto la media, >−8% Nella media, altrimenti Sopra la media.
+* Tentativi: Ryanair 3, Google 2; attesa 2 s × tentativo (5 s × tentativo se HTTP 429). Pausa Ryanair 0,6–1,5 s.
+* Paesi accettati in `destinazione`: nomi italiani (Spagna, Portogallo, Grecia, Regno Unito, Italia…) → codici ISO; Google Voli non cerca per paese.
+* Con il `config.yaml` di Giovanni (senza skyscanner): 30 richieste Ryanair per giro. La pagina pubblica solo `dashboard.json` e `storico.csv`.
+* Prove offline: 21 test superati.
+
+## Provato e scartato
+
+- &#91;2026-12-20\] Amadeus Self-Service API — chiusa il 17 luglio 2026, chiavi disattivate.
+- &#91;2026-12-20\] Kiwi.com Tequila — accesso solo su invito.
+- &#91;2026-12-20\] SerpApi Google Flights — piano gratuito di 250 ricerche al mese, insufficiente per controlli orari; il piano da 25 $ al mese è escluso dal vincolo “solo gratis”.
+- &#91;2026-12-20\] Travelpayouts / Aviasales Data API — prezzi in cache delle ricerche altrui e iscrizione necessaria; tenuta come possibile fonte aggiuntiva per “ovunque”.
+- &#91;2026-12-20\] GitHub Pages “deploy from a branch” — incertezza sui push fatti dal bot; scelto il deploy via Actions.
+- &#91;2026-12-20\] Repository privato — Pages non disponibile con l’account gratuito e minuti limitati.
+- &#91;2026-12-20\] Comandi via Telegram (es. `/cerca VCE LON 60`) — Giovanni ha scelto di modificare il file.
+
+* &#91;2026-12-20\] Caricamento di cartelle dal sito GitHub — la cartella `.github` nascosta non è partita e le cartelle `radar/` e `docs/` sono finite “appiattite” nella radice (l’`__init__.py` di `sources` sovrascritto). Sostituito dalla struttura a file unico.
+
+## Archivio
+
+- Nessuna voce.

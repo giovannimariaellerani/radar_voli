@@ -45,18 +45,16 @@ jobs:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           MODALITA: ${{ inputs.modalita || 'normale' }}
-        run: python -m radar
+        run: python -I radar_voli.py
 
       - name: Salva lo storico
         if: always()
         run: |
+          if [ ! -d dati ]; then echo "Niente da salvare."; exit 0; fi
           git config user.name "radar-voli"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data
-          if git diff --cached --quiet; then
-            echo "Niente da salvare."
-            exit 0
-          fi
+          git add dati
+          if git diff --cached --quiet; then echo "Niente da salvare."; exit 0; fi
           git commit -q -m "Prezzi aggiornati $(date -u +'%Y-%m-%d %H:%M') UTC"
           for tentativo in 1 2 3; do
             git pull -q --rebase && git push -q && exit 0
@@ -66,9 +64,18 @@ jobs:
 
       - name: Prepara la pagina
         if: always()
+        run: |
+          mkdir -p _site/data
+          cp index.html _site/
+          for f in dashboard.json storico.csv; do
+            if [ -f "dati/$f" ]; then cp "dati/$f" _site/data/; fi
+          done
+
+      - name: Carica la pagina
+        if: always()
         uses: actions/upload-pages-artifact@v5
         with:
-          path: docs
+          path: _site
 
       - name: Pubblica la pagina
         if: always()

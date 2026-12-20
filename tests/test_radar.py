@@ -1,0 +1,506 @@
+"""Prove offline di Radar Voli (nessuna connessione a Ryanair, Google o Telegram).
+
+Avvio:  python -m pytest tests -q
+Usano tests/config_esempio.yaml, non il config.yaml personale.
+"""
+
+import json
+import random
+import shutil
+import sys
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+PROGETTO = Path(__file__).resolve().parent.parent
+ESEMPIO = Path(__file__).resolve().parent / "config_esempio.yaml"
+sys.path.insert(0, str(PROGETTO))
+
+from radar_voli import (Archivio, ConfigError, GoogleVoli, Offerta, Ryanair,  # noqa: E402
+                        Telegram, _dividi, _interpreta_risposta, carica_config, esegui,
+                        giudizio, pianifica_google, statistiche)
+
+OGGI = date(2026, 12, 20)
+
+
+def aeroporto(codice, nome, citta, mac=None):
+    c = {"code": citta.upper(), "countryCode": "xx", "name": citta}
+    if mac:
+        c["macCode"] = mac
+    return {"countryName": "X", "iataCode": codice, "name": nome, "seoName": nome.lower(), "city": c}
+
+
+def tariffa(o, d, nome_d, citta_d, andata, ritorno, p_out, p_in, mac=None):
+    po = {"value": p_out, "currencyCode": "EUR", "currencySymbol": "€"}
+    pi = {"value": p_in, "currencyCode": "EUR", "currencySymbol": "€"}
+    return {
+        "outbound": {"departureAirport": aeroporto(o, "Venezia M.Polo", "Venezia", "VEN"),
+                     "arrivalAirport": aeroporto(d, nome_d, citta_d, mac),
+                     "departureDate": andata, "arrivalDate": andata, "price": po,
+                     "flightNumber": "FR525"},
+        "inbound": {"departureAirport": aeroporto(d, nome_d, citta_d, mac),
+                    "arrivalAirport": aeroporto(o, "Venezia M.Polo", "Venezia", "VEN"),
+                    "departureDate": ritorno, "arrivalDate": ritorno, "price": pi,
+                    "flightNumber": "FR524"},
+        "summary": {"price": {"value": round(p_out + p_in, 2), "currencyCode": "EUR"},
+                    "tripDurationDays": 2},
+    }
+
+
+# Ricostruita sulla risposta reale vista per VCE, marzo 2027
+RISPOSTA_REALE = {"arrivalAirportCategories": None, "fares": [
+    tariffa("VCE", "CAG", "Cagliari", "Cagliari", "2027-03-02T10:00:00", "2027-03-06T22:30:00", 24.99, 14.99),
+    tariffa("VCE", "LTN", "Londra (Luton)", "Londra", "2027-03-04T19:35:00", "2027-03-06T11:00:00", 21.54, 22.35, "LON"),
+    tariffa("VCE", "STN", "Londra (Stansted)", "Londra", "2027-03-02T14:40:00", "2027-03-04T17:15:00", 22.99, 24.99, "LON"),
+], "nextPage": 1, "size": 3}
+
+
+@pytest.fixture
+def cartella(tmp_path):
+    shutil.copy(ESEMPIO, tmp_path / "config.yaml")
+    return tmp_path
+
+
+# ---------------- configurazione ----------------
+def test_config_di_esempio_valido():
+    imp, ricerche = carica_config(ESEMPIO)
+    assert [r.tipo for r in ricerche] == ["esatta", "flessibile", "ovunque"]
+    bcn, lon, ovunque = ricerche
+    assert bcn.notti == (3, 3) and bcn.andata_dal == date(2027, 4, 30)
+    assert lon.destinazioni == ["STN", "LTN", "LGW", "LHR"]
+    assert lon.giorni_partenza == [4, 5]
+    assert ovunque.destinazioni is None and ovunque.escludi == {"CAG", "PMO"}
+    assert imp.fonti == ("ryanair", "google")
+    print("\n" + "\n".join(r.descrizione() for r in ricerche))
+
+
+def test_config_errori_spiegati(tmp_path):
+    (tmp_path / "config.yaml").write_text("""
+ricerche:
+  - nome: Prova
+    partenze: [VCEE]
+    destinazione: BCN
+    andata_dal: 2027-03-10
+    andata_al: 2027-03-01
+    giorni_partenza: [venerdì, xyz]
+""", encoding="utf-8")
+    with pytest.raises(ConfigError) as e:
+        carica_config(tmp_path / "config.yaml")
+    testo = str(e.value)
+    print("\n" + testo)
+    assert "VCEE" in testo and "andata_al" in testo and "budget" in testo and "xyz" in testo
+
+
+def test_config_yaml_rotto(tmp_path):
+    (tmp_path / "config.yaml").write_text("ricerche:\n  - nome: A\n\tpartenze: [VCE]\n")
+    with pytest.raises(ConfigError) as e:
+        carica_config(tmp_path / "config.yaml")
+    assert "riga" in str(e.value)
+
+
+# ---------------- Ryanair ----------------
+def test_ryanair_parametri_e_interpretazione():
+    _, ricerche = carica_config(ESEMPIO)
+    lon = ricerche[1]
+    src = Ryanair(http_get=lambda url, p: RISPOSTA_REALE)
+    compiti = src.compiti(lon, OGGI)
+    # marzo diviso in 3 finestre (1-14, 15-28, 29-31) × 2 partenze × 4 aeroporti
+    assert [c.chiave for c in compiti][:2] == ["VCE|STN|2027-03-01", "VCE|LTN|2027-03-01"]
+    assert len(compiti) == 24 and compiti[-1].dal == "2027-03-29"
+    endpoint, p = src.parametri(lon, compiti[1], OGGI)
+    assert endpoint == "roundTripFares"
+    assert p["outboundDepartureDaysOfWeek"] == "FRIDAY,SATURDAY"
+    assert p["durationFrom"] == 2 and p["durationTo"] == 3
+    assert p["outboundDepartureDateTo"] == "2027-03-14"
+    assert p["inboundDepartureDateTo"] == "2027-03-17" and p["language"] == "it"
+    offerte = src.esegui(lon, compiti[1], OGGI)
+    assert {o.destinazione for o in offerte} == {"LTN", "STN"}   # Cagliari scartata
+    ltn = next(o for o in offerte if o.destinazione == "LTN")
+    assert ltn.prezzo == 43.89 and ltn.citta == "Londra" and ltn.ritorno == "2027-03-06T11:00"
+    assert "originIata=VCE" in ltn.link and "google.com/travel/flights" in ltn.link_google
+
+
+def test_ryanair_esatta_filtra_date_e_ovunque_esclude():
+    _, ricerche = carica_config(ESEMPIO)
+    bcn, _, ovunque = ricerche
+    src = Ryanair(http_get=lambda url, p: RISPOSTA_REALE)
+    assert src.esegui(bcn, src.compiti(bcn, OGGI)[0], OGGI) == []
+    mete = {o.destinazione for o in src.esegui(ovunque, src.compiti(ovunque, OGGI)[0], OGGI)}
+    assert mete == {"LTN", "STN"}   # CAG è tra le escluse
+
+
+def test_ryanair_risposte_http():
+    assert _interpreta_risposta(404, '{"code":"InvalidRoute"}')["fares"] == []
+    with pytest.raises(Exception):
+        _interpreta_risposta(403, "<html>blocked</html>")
+    with pytest.raises(Exception):
+        _interpreta_risposta(503, '{"x":1}')
+
+
+# ---------------- Google ----------------
+def volo_finto(prezzo, o, d, y=2027, m=3, g=5, scali=0, compagnie=("easyJet",)):
+    tratte = []
+    punti = [o] + [f"X{i}" for i in range(scali)] + [d]
+    for a, b in zip(punti, punti[1:]):
+        tratte.append(SimpleNamespace(
+            from_airport=SimpleNamespace(code=a, name=a),
+            to_airport=SimpleNamespace(code=b, name=f"Aeroporto {b}"),
+            departure=SimpleNamespace(date=(y, m, g), time=(7, 5))))
+    return SimpleNamespace(price=prezzo, airlines=list(compagnie), flights=tratte)
+
+
+def test_google_compiti_e_offerta():
+    _, ricerche = carica_config(ESEMPIO)
+    bcn, lon, ovunque = ricerche
+    g = GoogleVoli(cerca=lambda c, r: [volo_finto(120, c.origine, c.destinazione, m=4, g=30),
+                                       volo_finto(80, c.origine, c.destinazione, m=4, g=30, scali=1),
+                                       volo_finto(95, c.origine, c.destinazione, m=4, g=30)])
+    assert g.compiti(ovunque, OGGI) == []
+    assert len(g.compiti(bcn, OGGI)) == 2
+    n_lon = len(g.compiti(lon, OGGI))
+    assert n_lon == 8 * 2 * 2 * 4   # 8 ven/sab a marzo × 2 durate × 2 partenze × 4 aeroporti
+    c = g.compiti(bcn, OGGI)[0]
+    [o] = g.esegui(bcn, c, OGGI)
+    assert o.prezzo == 95 and o.scali == 0 and o.andata == "2027-04-30T07:05"  # 80 € ha uno scalo
+    assert o.link == o.link_google and "tfs=" in o.link
+
+
+def test_pianificazione_google_a_rotazione():
+    _, ricerche = carica_config(ESEMPIO)
+    g = GoogleVoli(cerca=lambda c, r: [])
+    stato = {}
+    visti = set()
+    for _ in range(12):
+        piano = pianifica_google(ricerche, g, stato, 15, OGGI)
+        assert len(piano) == 15
+        assert sum(1 for r, _ in piano if r.tipo == "esatta") == 2   # le esatte sempre
+        visti |= {c.chiave for r, c in piano if r.tipo == "flessibile"}
+    assert len(visti) == 128   # tutte le combinazioni coperte in 12 giri
+
+
+# ---------------- simulazione di 3 giorni ----------------
+class RyanairFinta(Ryanair):
+    """Usa il vero interprete su risposte generate."""
+
+    def __init__(self, ora_rif):
+        super().__init__(http_get=self._risposta)
+        self.ora_rif = ora_rif
+
+    def _risposta(self, url, p):
+        h = self.ora_rif["h"]
+        rnd = random.Random(hash((p["departureAirportIataCode"], p.get("arrivalAirportIataCode"), h)))
+        if self.ora_rif.get("ryanair_ko"):
+            raise RuntimeError("HTTP 403")
+        arrivi = ([p["arrivalAirportIataCode"]] if "arrivalAirportIataCode" in p
+                  else ["BUD", "KRK", "CAG", "STN", "BCN", "OPO"])
+        if "arrivalAirportIataCode" in p and p["arrivalAirportIataCode"] in ("LHR", "LGW"):
+            return {"fares": []}
+        fares = []
+        for i, d in enumerate(arrivi):
+            base = 30 + 8 * i + 6 * ((h // 5) % 4) + rnd.uniform(-2, 2)
+            if h == 50 and d in ("STN", "LTN"):
+                base = 14   # crollo del prezzo per Londra al giro 50
+            andata = p["outboundDepartureDateFrom"]
+            if p.get("outboundDepartureDaysOfWeek"):
+                andata = "2027-03-05"
+            if "arrivalAirportIataCode" in p and p["arrivalAirportIataCode"] == "BCN":
+                andata = "2027-04-30"
+            dur = int(p.get("durationFrom", 2))
+            rit = (date.fromisoformat(andata) + timedelta(days=dur)).isoformat()
+            fares.append(tariffa(p["departureAirportIataCode"], d, f"Aeroporto {d}", f"Città {d}",
+                                 andata + "T07:00:00", rit + "T20:00:00",
+                                 round(base / 2, 2), round(base / 2, 2)))
+        fares.sort(key=lambda f: f["summary"]["price"]["value"])
+        return {"fares": fares}
+
+
+def test_simulazione_tre_giorni(cartella, capsys):
+    ricevuti = []
+    tg = Telegram(None, None, invio=ricevuti.append)
+    stato_sim = {"h": 0}
+
+    def cerca_google(c, r):
+        if 20 <= stato_sim["h"] < 30:
+            raise AttributeError("'NoneType' object has no attribute 'text'")   # blocco
+        return [volo_finto(110 + (stato_sim["h"] % 7), c.origine, c.destinazione)]
+
+    fonti = {"ryanair": RyanairFinta(stato_sim), "google": GoogleVoli(cerca=cerca_google)}
+    inizio = datetime(2026, 12, 20, 5, 17, tzinfo=timezone.utc)   # 06:17 a Roma
+    per_ora = {}
+    for h in range(72):
+        stato_sim["h"] = h
+        prima = len(ricevuti)
+        codice = esegui(cartella, inizio + timedelta(hours=h), fonti=fonti, telegram=tg,
+                        attesa=False)
+        assert codice == 0
+        per_ora[h] = ricevuti[prima:]
+
+    riepiloghi = [h for h, msg in per_ora.items() for m in msg if "riepilogo" in m]
+    assert riepiloghi == [2, 26, 50], riepiloghi            # ogni giorno alle 08:17 di Roma
+    guasto = [h for h, msg in per_ora.items() for m in msg if "<b>Google Voli non risponde</b>" in m]
+    assert guasto == [25], guasto                            # dopo 6 giri falliti
+    ripresa = [h for h, msg in per_ora.items() for m in msg if "risponde di nuovo" in m]
+    assert ripresa == [30], ripresa
+    assert any("Londra" in m and "Nuovo minimo storico" in m for m in per_ora[50]), per_ora[50]
+    assert any("Ovunque" in m for m in per_ora[0])            # mete sotto budget al primo giro
+
+    # niente ripetizioni: lo stesso avviso non torna se il prezzo non scende
+    affari = [h for h, msg in per_ora.items() for m in msg if "Barcellona" in m and "riepilogo" not in m]
+    assert len(affari) <= 8, affari
+
+    dati = cartella / "dati"
+    dash = json.loads((dati / "dashboard.json").read_text())
+    assert [r["stato"] for r in dash["ricerche"]] == ["attiva"] * 3
+    lon = dash["ricerche"][1]
+    assert lon["n"] == 72 and lon["minimo"] <= 14.01 and lon["copertura_google"][1] == 128
+    righe = (dati / "storico.csv").read_text().strip().splitlines()
+    assert len(righe) == 1 + 72 * 3
+    print("\n\n=== Esempi di messaggi ===\n")
+    for h in (0, 2, 25, 50):
+        for m in per_ora[h]:
+            print(f"[giro {h}]\n{m}\n")
+
+
+def test_errore_config_avvisa_una_volta(cartella):
+    ricevuti = []
+    tg = Telegram(None, None, invio=ricevuti.append)
+    (cartella / "config.yaml").write_text("ricerche:\n  - nome: X\n    partenze: [VCE]\n")
+    ora = datetime(2026, 12, 20, 10, 17, tzinfo=timezone.utc)
+    assert esegui(cartella, ora, fonti={}, telegram=tg, attesa=False) == 1
+    assert esegui(cartella, ora + timedelta(hours=1), fonti={}, telegram=tg, attesa=False) == 1
+    assert len(ricevuti) == 1 and "errore in config.yaml" in ricevuti[0]
+    shutil.copy(ESEMPIO, cartella / "config.yaml")
+    esegui(cartella, ora + timedelta(hours=2), fonti={}, telegram=tg, attesa=False)
+    assert any("di nuovo corretto" in m for m in ricevuti)
+
+
+def test_invio_fallito_ritenta(cartella):
+    stato_sim = {"h": 0}
+    fonti = {"ryanair": RyanairFinta(stato_sim)}
+    falliti = Telegram(None, None)
+    falliti._invio = None
+    falliti.token, falliti.chat_id = "x", "y"
+    falliti._post = lambda testo: False
+    ora = datetime(2026, 12, 20, 10, 17, tzinfo=timezone.utc)
+    esegui(cartella, ora, fonti=fonti, telegram=falliti, attesa=False)
+    ok = []
+    esegui(cartella, ora + timedelta(hours=1), fonti=fonti,
+           telegram=Telegram(None, None, invio=ok.append), attesa=False)
+    assert any("Affare trovato" in m or "Ovunque" in m for m in ok)
+    assert any("riepilogo" in m for m in ok)
+
+
+def test_modalita_prova(cartella):
+    ricevuti = []
+    fonti = {"ryanair": RyanairFinta({"h": 3})}
+    ora = datetime(2026, 12, 20, 2, 17, tzinfo=timezone.utc)   # di notte: niente riepilogo normale
+    esegui(cartella, ora, modalita="prova", fonti=fonti,
+           telegram=Telegram(None, None, invio=ricevuti.append), attesa=False)
+    assert "è collegato" in ricevuti[0] and any("riepilogo" in m for m in ricevuti)
+
+
+def test_dividi_messaggi_lunghi():
+    testo = "\n\n".join("riga " * 100 for _ in range(30))
+    parti = _dividi(testo)
+    assert all(len(p) <= 3900 for p in parti) and len(parti) > 1
+
+
+def test_statistiche():
+    t0 = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    st = statistiche([(t0 + timedelta(hours=i), 50 + i % 3) for i in range(48)],
+                     t0 + timedelta(hours=48), 30)
+    assert st.n == 48 and st.minimo == 50 and round(st.media, 1) == 51.0
+    assert st.prezzo_24h is not None
+
+
+# ---------------- novità prese da AIR ----------------
+from radar_voli import Impostazioni, valuta  # noqa: E402
+
+
+def scrivi_config(tmp_path, ricerche_yaml, impostazioni=""):
+    (tmp_path / "config.yaml").write_text(
+        "impostazioni:\n  sotto_media_percento: 20\n" + impostazioni + "ricerche:\n" + ricerche_yaml,
+        encoding="utf-8")
+    return carica_config(tmp_path / "config.yaml")
+
+
+def test_config_paesi(tmp_path):
+    _, [mix, solo] = scrivi_config(tmp_path, """
+  - nome: Spagna o Londra
+    partenze: [VCE]
+    destinazione: [Spagna, portogallo, LON]
+    andata_dal: 2027-03-01
+    andata_al: 2027-03-31
+    notti: [2, 4]
+    budget: 60
+  - nome: Solo Grecia
+    partenze: [TSF]
+    destinazione: Grecia
+    andata_dal: 2027-05-01
+    andata_al: 2027-05-31
+    notti: [3, 5]
+    budget: 80
+""")
+    assert mix.paesi == ["es", "pt"] and mix.destinazioni == ["STN", "LTN", "LGW", "LHR"]
+    assert mix.tipo == "paesi" and mix.per_meta
+    assert "Spagna, Portogallo, LON" in mix.descrizione()
+    assert solo.paesi == ["gr"] and solo.destinazioni == [] and solo.tipo == "paesi"
+    with pytest.raises(ConfigError) as e:
+        scrivi_config(tmp_path, """
+  - nome: X
+    partenze: [VCE]
+    destinazione: Spagnaa
+    andata: 2027-03-01
+    budget: 50
+""")
+    assert "oppure un paese come Spagna" in str(e.value)
+
+
+RISPOSTA_SPAGNA = {"fares": [
+    tariffa("TSF", "VLC", "Valencia", "Valencia", "2027-03-02T20:00:00", "2027-03-06T07:10:00", 24.99, 24.99),
+    tariffa("TSF", "AGP", "Malaga", "Malaga", "2027-03-09T13:05:00", "2027-03-11T17:30:00", 34.23, 25.99),
+]}
+for _f in RISPOSTA_SPAGNA["fares"]:
+    _f["outbound"]["arrivalAirport"]["city"]["countryCode"] = "es"
+
+
+def test_ryanair_paese(tmp_path):
+    _, [r] = scrivi_config(tmp_path, """
+  - nome: Spagna
+    partenze: [TSF]
+    destinazione: Spagna
+    andata_dal: 2027-03-01
+    andata_al: 2027-03-20
+    notti: [2, 5]
+    budget: 60
+""")
+    chiamate = []
+    src = Ryanair(http_get=lambda url, p: chiamate.append(p) or RISPOSTA_SPAGNA)
+    compiti = src.compiti(r, OGGI)
+    assert [c.chiave for c in compiti] == ["TSF|paese:es|2027-03-01", "TSF|paese:es|2027-03-15"]
+    offerte = src.esegui(r, compiti[0], OGGI)
+    assert chiamate[0]["arrivalCountryCode"] == "es" and "arrivalAirportIataCode" not in chiamate[0]
+    assert {o.destinazione for o in offerte} == {"VLC", "AGP"} and offerte[0].paese == "es"
+    assert GoogleVoli(cerca=lambda c, r: []).compiti(r, OGGI) == []   # Google non cerca per paese
+
+
+def offerta(prezzo, andata="2027-03-05T07:00", ritorno="2027-03-07T20:00", dest="STN", orig="VCE"):
+    return Offerta(origine=orig, destinazione=dest, destinazione_nome=dest, citta=dest,
+                   andata=andata, ritorno=ritorno, prezzo=prezzo, compagnia="Ryanair",
+                   voli="FR1", scali=0, fonte="ryanair", link="https://r", link_google="https://g")
+
+
+def test_media_della_tratta_e_giudizio(tmp_path):
+    arc = Archivio(tmp_path / "dati")
+    t0 = datetime(2026, 12, 20, 10, tzinfo=timezone.utc)
+    for giorni, prezzo, andata in [(0, 60, "2027-03-05"), (1, 70, "2027-03-19"),
+                                   (2, 80, "2027-02-20"), (3, 999, "2027-06-30")]:
+        arc.registra_tratta(offerta(prezzo, andata=andata + "T07:00"), t0 - timedelta(days=giorni))
+    media, n = arc.media_tratta(offerta(42), t0, 30)
+    assert n == 3 and media == 70      # giugno è fuori da ±45 giorni
+    assert arc.media_tratta(offerta(42, dest="BCN"), t0, 30) == (None, 0)
+    assert arc.media_tratta(offerta(42, ritorno=None), t0, 30)[0] is None   # solo andata a parte
+    arc.registra_tratta(offerta(55), t0)           # stesso giorno e settimana: resta il minimo
+    assert arc.media_tratta(offerta(42), t0, 30)[0] == pytest.approx((55 + 70 + 80) / 3)
+    assert [giudizio(x) for x in (40, 25, 10, 0, -20, None)] == [
+        "Affare eccezionale", "Ottimo prezzo", "Sotto la media", "Nella media", "Sopra la media", None]
+    arc.salva()
+    righe = (tmp_path / "dati" / "tratte.csv").read_text().splitlines()
+    assert righe[0] == "giorno,origine,destinazione,tipo,settimana,prezzo" and len(righe) == 5
+    arc2 = Archivio(tmp_path / "dati")
+    arc2.pulisci_tratte(t0, 1)
+    arc2.salva()
+    assert len((tmp_path / "dati" / "tratte.csv").read_text().splitlines()) == 3
+
+
+def test_prezzo_sceso_e_soglie(tmp_path):
+    imp, [r] = scrivi_config(tmp_path, """
+  - nome: Londra
+    partenze: [VCE]
+    destinazione: STN
+    andata_dal: 2027-03-01
+    andata_al: 2027-03-31
+    notti: [2, 3]
+    budget: 50
+""")
+    st = statistiche([], datetime(2026, 12, 20, tzinfo=timezone.utc), 30)
+    stato, t = {}, datetime(2026, 12, 20, 10, tzinfo=timezone.utc)
+    [m] = valuta(r, [offerta(45)], st, imp, stato, t)
+    assert "Affare trovato · Londra" in m and "Media della tratta non ancora disponibile" in m
+    assert valuta(r, [offerta(42.5)], st, imp, stato, t + timedelta(hours=1)) == []   # solo −5,6%
+    [m] = valuta(r, [offerta(39)], st, imp, stato, t + timedelta(hours=2))
+    assert "Prezzo sceso · Londra" in m and "Era 45 €, ora 39 €" in m
+    # fuori budget ma molto sotto la media della tratta → avviso con giudizio
+    caro = offerta(70, andata="2027-03-12T07:00", ritorno="2027-03-14T20:00")
+    caro.media_tratta, caro.sconto, caro.giudizio = 100, 30.0, "Ottimo prezzo"
+    [m] = valuta(r, [caro], st, imp, stato, t + timedelta(hours=3))
+    assert "Ottimo prezzo: 30% sotto la media della tratta (100 €)" in m and "budget" not in m
+    # fuori budget e nella media → niente
+    medio = offerta(70, andata="2027-03-19T07:00", ritorno="2027-03-21T20:00")
+    medio.media_tratta, medio.sconto, medio.giudizio = 72, 2.8, "Nella media"
+    assert valuta(r, [medio], st, imp, stato, t + timedelta(hours=4)) == []
+
+
+def test_piu_di_tre_voli_un_solo_elenco(tmp_path):
+    imp, [r] = scrivi_config(tmp_path, """
+  - nome: Londra
+    partenze: [VCE]
+    destinazione: STN
+    andata_dal: 2027-03-01
+    andata_al: 2027-03-31
+    notti: [2, 3]
+    budget: 50
+""")
+    offerte = [offerta(30 + i, andata=f"2027-03-{5 + i:02d}T07:00",
+                       ritorno=f"2027-03-{7 + i:02d}T20:00") for i in range(7)]
+    offerte[3].media_tratta, offerte[3].sconto, offerte[3].giudizio = 60, 45.0, "Affare eccezionale"
+    st = statistiche([], datetime(2026, 12, 20, tzinfo=timezone.utc), 30)
+    [m] = valuta(r, offerte, st, imp, {}, datetime(2026, 12, 20, 10, tzinfo=timezone.utc))
+    assert "7 voli da segnalare" in m and "…e altri 2" in m
+    assert m.index("Affare eccezionale −45%") < m.index("30 €")   # prima i più convenienti
+
+
+class SourceCapricciosa(Ryanair):
+    def __init__(self, errori):
+        super().__init__(http_get=self._get)
+        self.errori, self.chiamate = errori, 0
+
+    def _get(self, url, p):
+        self.chiamate += 1
+        if self.chiamate <= self.errori:
+            raise RuntimeError("HTTP 429")
+        return RISPOSTA_REALE
+
+
+def test_nuovi_tentativi(cartella):
+    ora = datetime(2026, 12, 20, 10, 17, tzinfo=timezone.utc)
+    src = SourceCapricciosa(errori=2)
+    esegui(cartella, ora, fonti={"ryanair": src}, telegram=Telegram(None, None, invio=lambda m: None),
+           attesa=False)
+    dash = json.loads((cartella / "dati" / "dashboard.json").read_text())
+    assert dash["fonti"]["ryanair"]["errori_consecutivi"] == 0   # riuscita al 3° tentativo
+    src2 = SourceCapricciosa(errori=10 ** 6)
+    esegui(cartella, ora + timedelta(hours=1), fonti={"ryanair": src2},
+           telegram=Telegram(None, None, invio=lambda m: None), attesa=False)
+    n_compiti = sum(len(Ryanair().compiti(r, OGGI)) for r in carica_config(cartella / "config.yaml")[1])
+    assert n_compiti > 3 and src2.chiamate == 3 * 3   # dopo 3 richieste fallite salta le altre
+    dash = json.loads((cartella / "dati" / "dashboard.json").read_text())
+    assert dash["fonti"]["ryanair"]["errori_consecutivi"] == 1
+
+
+def test_offerte_nuove_e_giudizio_in_pagina(cartella):
+    stato_sim = {"h": 0}
+    fonti = {"ryanair": RyanairFinta(stato_sim)}
+    t0 = datetime(2026, 12, 20, 10, 17, tzinfo=timezone.utc)
+    for h in range(30):
+        stato_sim["h"] = 0   # prezzi identici a ogni giro
+        esegui(cartella, t0 + timedelta(hours=h), fonti=fonti,
+               telegram=Telegram(None, None, invio=lambda m: None), attesa=False)
+        if h == 0:
+            primo = json.loads((cartella / "dati" / "dashboard.json").read_text())
+    dopo = json.loads((cartella / "dati" / "dashboard.json").read_text())
+    assert all(o["nuova"] for o in primo["ricerche"][2]["offerte"])
+    assert not any(o["nuova"] for o in dopo["ricerche"][2]["offerte"])
+    assert all(o["giudizio"] for o in dopo["ricerche"][2]["offerte"])   # media disponibile
