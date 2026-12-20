@@ -1,12 +1,12 @@
 {
- "aggiornato": "2026-12-20T15:32:23Z",
+ "aggiornato": "2026-12-20T15:45:48Z",
  "fonti": {
   "google": {
    "attiva": true,
    "avvisato": false,
-   "errori_consecutivi": 1,
+   "errori_consecutivi": 2,
    "etichetta": "Google Voli",
-   "ultimo_controllo": "2026-12-20T15:32:23Z",
+   "ultimo_controllo": "2026-12-20T15:45:48Z",
    "ultimo_errore": "IndexError: list index out of range"
   },
   "ryanair": {
@@ -14,9 +14,9 @@
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Ryanair",
-   "ultimo_controllo": "2026-12-20T15:32:23Z",
+   "ultimo_controllo": "2026-12-20T15:45:48Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-20T15:32:23Z"
+   "ultimo_ok": "2026-12-20T15:45:48Z"
   }
  },
  "impostazioni": {
@@ -59,7 +59,7 @@
    "id": "barcellona-ponte-del-1-maggio-de6e20",
    "media": 84.98,
    "minimo": 84.98,
-   "n": 1,
+   "n": 2,
    "nome": "Barcellona ponte del 1° maggio",
    "offerte": [
     {
@@ -121,7 +121,7 @@
    "id": "barcellona-un-weekend-b0254e",
    "media": 92.56,
    "minimo": 92.56,
-   "n": 1,
+   "n": 2,
    "nome": "Barcellona un weekend",
    "offerte": [
     {
@@ -306,7 +306,7 @@
    "id": "ovunque-sotto-70-euro-maggio-luglio-8411bb",
    "media": 45.98,
    "minimo": 45.98,
-   "n": 1,
+   "n": 2,
    "nome": "Ovunque sotto 70 euro maggio-luglio",
    "offerte": [
     {

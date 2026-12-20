@@ -204,7 +204,7 @@
   }
  },
  "cursori_google": {
-  "barcellona-un-weekend-b0254e": 13
+  "barcellona-un-weekend-b0254e": 26
  },
  "firme": {
   "barcellona-ponte-del-1-maggio-de6e20": "7402af",
@@ -214,16 +214,16 @@
  "fonti": {
   "google": {
    "avvisato": false,
-   "errori_consecutivi": 1,
-   "ultimo_controllo": "2026-12-20T15:32:23Z",
+   "errori_consecutivi": 2,
+   "ultimo_controllo": "2026-12-20T15:45:48Z",
    "ultimo_errore": "IndexError: list index out of range"
   },
   "ryanair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-20T15:32:23Z",
+   "ultimo_controllo": "2026-12-20T15:45:48Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-20T15:32:23Z"
+   "ultimo_ok": "2026-12-20T15:45:48Z"
   }
  },
  "ultimo_riepilogo": "2026-12-20"
