@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radar Voli</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230f766e'/%3E%3Cpath d='M16 16 L16 4 A12 12 0 0 1 26.4 10Z' fill='%2399f6e4'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1c1f23; --muted: #6b7076; --line: #e6e3dc;
+    --accent: #0f766e; --accent-soft: #ccfbf1; --good: #15803d; --good-soft: #dcfce7;
+    --bad: #b45309; --bad-soft: #fef3c7; --chart-grid: #ece9e2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121416; --card: #1b1e21; --ink: #eceae6; --muted: #9aa0a6; --line: #2b2f33;
+      --accent: #2dd4bf; --accent-soft: #134e4a; --good: #4ade80; --good-soft: #14532d;
+      --bad: #fbbf24; --bad-soft: #451a03; --chart-grid: #26292d;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 28px 18px 60px; }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 20px; margin-bottom: 22px; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; }
+  .brand svg { width: 42px; height: 42px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); font-size: 13px; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line);
+          background: var(--card); color: var(--muted); white-space: nowrap; }
+  .chip.ok::before { content: "●"; color: var(--good); margin-right: 6px; }
+  .chip.ko::before { content: "●"; color: var(--bad); margin-right: 6px; }
+  .chip.off::before { content: "○"; margin-right: 6px; }
+  .toolbar { display: flex; gap: 6px; margin: 0 0 18px; }
+  .toolbar button { font: inherit; font-size: 13px; padding: 6px 12px; border-radius: 8px;
+                    border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
+  .toolbar button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+          padding: 20px 20px 14px; margin-bottom: 18px; }
+  .card.spenta { opacity: .65; }
+  .tags { display: flex; gap: 6px; margin-bottom: 6px; }
+  .tag { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; font-weight: 600;
+         color: var(--accent); background: var(--accent-soft); padding: 2px 8px; border-radius: 6px; }
+  .tag.grey { color: var(--muted); background: var(--bg); }
+  h2 { font-size: 19px; margin: 2px 0 2px; letter-spacing: -0.01em; }
+  .desc { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
+  .kpis { display: grid; grid-template-columns: 1.6fr repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+  .kpi { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+  .kpi .l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .kpi .v { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .kpi.main .v { font-size: 28px; line-height: 1.15; }
+  .kpi.main.sotto { border-color: var(--good); background: var(--good-soft); }
+  .note { font-size: 12px; color: var(--muted); }
+  .note.giu { color: var(--good); } .note.su { color: var(--bad); }
+  .chart { position: relative; height: 220px; margin: 4px 0 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { text-align: left; font-size: 11px; color: var(--muted); font-weight: 600;
+       text-transform: uppercase; letter-spacing: .05em; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  td { padding: 9px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.p { font-weight: 650; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+  td.p.sotto { color: var(--good); }
+  td .s { color: var(--muted); font-size: 12px; }
+  a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
+  .links a { white-space: nowrap; margin-right: 10px; }
+  .copertura { font-size: 12px; color: var(--muted); margin: 10px 0 2px; }
+  .vuoto { color: var(--muted); padding: 18px 0 8px; }
+  footer { color: var(--muted); font-size: 13px; margin-top: 28px; line-height: 1.7; }
+  @media (max-width: 720px) {
+    .wrap { padding: 20px 14px 50px; }
+    .card { padding: 16px 14px 10px; }
+    .kpis { grid-template-columns: 1fr 1fr; }
+    .kpi.main { grid-column: 1 / -1; }
+    thead { display: none; }
+    table, tbody, td { display: block; }
+    tr { display: grid; grid-template-columns: 1fr auto; gap: 3px 12px;
+         padding: 11px 0; border-bottom: 1px solid var(--line); }
+    tr:last-child { border-bottom: 0; }
+    td { border: 0; padding: 0; }
+    td.v { grid-column: 1; grid-row: 1; }
+    td.p { grid-column: 2; grid-row: 1; font-size: 16px; }
+    td.d { grid-column: 1 / -1; font-size: 13px; }
+    td.d .s { display: inline; } td.d .s::before { content: " · "; }
+    td.links { grid-column: 1 / -1; font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="22" fill="var(--accent)"/>
+        <circle cx="24" cy="24" r="15" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+        <circle cx="24" cy="24" r="8" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"/>
+        <path d="M24 24 L24 4 A20 20 0 0 1 41.3 14Z" fill="#fff" fill-opacity=".45"/>
+        <circle cx="33" cy="15" r="2.6" fill="#fff"/>
+      </svg>
+      <div>
+        <h1>Radar Voli</h1>
+        <div class="sub" id="aggiornato">Caricamento…</div>
+      </div>
+    </div>
+    <div class="chips" id="fonti"></div>
+  </header>
+
+  <div class="toolbar" role="group" aria-label="Periodo del grafico">
+    <button data-giorni="7">7 giorni</button>
+    <button data-giorni="30" aria-pressed="true">30 giorni</button>
+    <button data-giorni="0">Tutto</button>
+  </div>
+
+  <main id="ricerche"></main>
+
+  <footer id="piede"></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const TZ = "Europe/Rome";
+const fmtData = new Intl.DateTimeFormat("it-IT", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" });
+const fmtOra = new Intl.DateTimeFormat("it-IT", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
+const fmtBreve = new Intl.DateTimeFormat("it-IT", { timeZone: TZ, day: "2-digit", month: "2-digit" });
+const TIPI = { esatta: "Date precise", flessibile: "Date flessibili", ovunque: "Ovunque" };
+const FONTI = { ryanair: "Ryanair", google: "Google Voli" };
+let periodo = 30, dati = null, storico = {}, grafici = [];
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function euro(v) {
+  if (v === null || v === undefined) return "–";
+  const intero = Math.abs(v - Math.round(v)) < 0.005;
+  return v.toLocaleString("it-IT", { minimumFractionDigits: intero ? 0 : 2, maximumFractionDigits: intero ? 0 : 2 }) + " €";
+}
+// Le date dei voli sono già orari locali: le leggo senza fuso.
+function giornoVolo(s, conOra) {
+  if (!s) return "";
+  const [d, t] = s.split("T");
+  const [y, m, g] = d.split("-").map(Number);
+  const giorno = new Date(Date.UTC(y, m - 1, g, 12)).toLocaleDateString("it-IT", { timeZone: "UTC", weekday: "short", day: "numeric", month: "short" });
+  return conOra && t ? `${giorno} ${t.slice(0, 5)}` : giorno;
+}
+function notti(a, r) {
+  if (!r) return null;
+  return Math.round((Date.parse(r.slice(0, 10)) - Date.parse(a.slice(0, 10))) / 864e5);
+}
+function parseCSV(testo) {
+  const righe = [];
+  let campo = "", riga = [], virgolette = false;
+  for (let i = 0; i < testo.length; i++) {
+    const c = testo[i];
+    if (virgolette) {
+      if (c === '"' && testo[i + 1] === '"') { campo += '"'; i++; }
+      else if (c === '"') virgolette = false;
+      else campo += c;
+    } else if (c === '"') virgolette = true;
+    else if (c === ",") { riga.push(campo); campo = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && testo[i + 1] === "\n") i++;
+      riga.push(campo); campo = "";
+      if (riga.length > 1) righe.push(riga);
+      riga = [];
+    } else campo += c;
+  }
+  if (campo || riga.length) { riga.push(campo); if (riga.length > 1) righe.push(riga); }
+  const [testa, ...corpo] = righe;
+  return corpo.map(r => Object.fromEntries(testa.map((k, i) => [k, r[i]])));
+}
+
+function intestazione() {
+  const agg = new Date(dati.aggiornato);
+  document.getElementById("aggiornato").textContent =
+    `Ultimo controllo: ${fmtData.format(agg)}, ${fmtOra.format(agg)}`;
+  const chips = Object.entries(dati.fonti || {}).map(([k, f]) => {
+    let cls = "ok", txt = f.etichetta;
+    if (!f.attiva) { cls = "off"; txt += " · spenta"; }
+    else if ((f.errori_consecutivi || 0) >= 6) { cls = "ko"; txt += " · non risponde"; }
+    else if (!f.ultimo_ok) { cls = "off"; txt += " · in attesa"; }
+    return `<span class="chip ${cls}" title="${esc(f.ultimo_errore || "")}">${esc(txt)}</span>`;
+  });
+  document.getElementById("fonti").innerHTML = chips.join("");
+  const repo = dati.repo;
+  document.getElementById("piede").innerHTML = repo
+    ? `Per cambiare cosa cerca il radar, modifica <a href="https://github.com/${esc(repo)}/edit/main/config.yaml">config.yaml</a>.
+       Controlli e messaggi: <a href="https://github.com/${esc(repo)}/actions">registro dei giri</a>.<br>
+       I prezzi sono del solo volo, a persona, e vanno sempre verificati sul sito prima di prenotare.`
+    : "I prezzi sono del solo volo, a persona, e vanno sempre verificati sul sito prima di prenotare.";
+}
+
+function scheda(r) {
+  const spenta = r.stato !== "attiva";
+  const a = r.attuale;
+  const tags = [`<span class="tag">${TIPI[r.tipo] || r.tipo}</span>`];
+  if (r.stato === "in pausa") tags.push(`<span class="tag grey">In pausa</span>`);
+  if (r.stato === "scaduta") tags.push(`<span class="tag grey">Date passate</span>`);
+
+  let delta = "";
+  if (r.variazione_24h !== null && r.variazione_24h !== undefined) {
+    const v = r.variazione_24h;
+    delta = Math.abs(v) < 0.5 ? `<div class="note">stabile da ieri</div>`
+      : `<div class="note ${v < 0 ? "giu" : "su"}">${v < 0 ? "↓ −" : "↑ +"}${euro(Math.abs(v))} da ieri</div>`;
+  }
+  const kpis = `
+    <div class="kpis">
+      <div class="kpi main ${a && a.sotto_budget ? "sotto" : ""}">
+        <div class="l">Prezzo migliore ora${a && a.sotto_budget ? " · sotto budget" : ""}</div>
+        <div class="v">${a ? euro(a.prezzo) : "–"}</div>${delta}
+      </div>
+      <div class="kpi"><div class="l">Budget</div><div class="v">${euro(r.budget)}</div></div>
+      <div class="kpi"><div class="l">Media ${dati.impostazioni.giorni_media} gg</div><div class="v">${euro(r.media)}</div></div>
+      <div class="kpi"><div class="l">Minimo storico</div><div class="v">${euro(r.minimo)}</div></div>
+      <div class="kpi"><div class="l">Controlli</div><div class="v">${r.n || 0}</div></div>
+    </div>`;
+
+  let righe = "";
+  if (r.offerte && r.offerte.length) {
+    righe = r.offerte.map(o => {
+      const n = notti(o.andata, o.ritorno);
+      const date = o.ritorno
+        ? `${giornoVolo(o.andata, true)} → ${giornoVolo(o.ritorno, o.ritorno.length > 10)}<div class="s">${n} ${n === 1 ? "notte" : "notti"}</div>`
+        : `${giornoVolo(o.andata, true)}<div class="s">solo andata</div>`;
+      const links = o.link === o.link_google
+        ? `<a href="${esc(o.link_google)}" target="_blank" rel="noopener">Google Voli</a>`
+        : `<a href="${esc(o.link)}" target="_blank" rel="noopener">Prenota</a><a href="${esc(o.link_google)}" target="_blank" rel="noopener">Google Voli</a>`;
+      const scali = o.scali === 0 ? "diretto" : o.scali ? `${o.scali} scal${o.scali === 1 ? "o" : "i"}` : "";
+      return `<tr>
+        <td class="v"><b>${esc(o.origine)} → ${esc(r.tipo === "ovunque" ? o.citta : o.destinazione_nome)}</b> <span class="s">${esc(o.destinazione)}</span>
+            <div class="s">${esc([o.compagnia, scali, FONTI[o.fonte] ? "via " + FONTI[o.fonte] : ""].filter(Boolean).join(" · "))}</div></td>
+        <td class="d">${date}</td>
+        <td class="p ${o.prezzo <= r.budget ? "sotto" : ""}">${euro(o.prezzo)}</td>
+        <td class="links">${links}</td></tr>`;
+    }).join("");
+    righe = `<table><thead><tr><th>Volo</th><th class="d">Date</th><th style="text-align:right">Prezzo</th><th></th></tr></thead><tbody>${righe}</tbody></table>`;
+  } else if (!spenta) {
+    righe = `<div class="vuoto">Nessun prezzo disponibile in questo momento. Se è appena partito, il primo controllo arriva entro un'ora.</div>`;
+  }
+  let cop = "";
+  if (r.copertura_google && r.copertura_google[1] > 0) {
+    const [f, t] = r.copertura_google;
+    cop = `<div class="copertura">Google Voli: controllate ${f} combinazioni di date e aeroporti su ${t} nelle ultime 48 ore.</div>`;
+  }
+  return `<section class="card ${spenta ? "spenta" : ""}">
+      <div class="tags">${tags.join("")}</div>
+      <h2>${esc(r.nome)}</h2>
+      <p class="desc">${esc(r.descrizione)}</p>
+      ${spenta && !a ? "" : kpis}
+      <div class="chart"><canvas id="g-${esc(r.id)}"></canvas></div>
+      ${righe}${cop}
+    </section>`;
+}
+
+function disegna() {
+  grafici.forEach(g => g.destroy());
+  grafici = [];
+  const stile = getComputedStyle(document.documentElement);
+  const col = n => stile.getPropertyValue(n).trim();
+  const ora = Date.parse(dati.aggiornato);
+  const da = periodo ? ora - periodo * 864e5 : -Infinity;
+  for (const r of dati.ricerche) {
+    const canvas = document.getElementById("g-" + r.id);
+    if (!canvas || typeof Chart === "undefined") continue;
+    const punti = (storico[r.id] || []).filter(p => p.x >= da);
+    if (!punti.length) { canvas.parentElement.style.display = "none"; continue; }
+    canvas.parentElement.style.display = "";
+    const xs = punti.map(p => p.x);
+    const orizz = (y) => [{ x: Math.min(...xs), y }, { x: Math.max(...xs), y }];
+    const serie = [{
+      label: "Prezzo migliore", data: punti, borderColor: col("--accent"), backgroundColor: col("--accent"),
+      borderWidth: 2, pointRadius: punti.length > 60 ? 0 : 2.5, tension: 0.25, fill: false,
+    }, {
+      label: "Budget", data: orizz(r.budget), borderColor: col("--good"), borderDash: [6, 5],
+      borderWidth: 1.5, pointRadius: 0,
+    }];
+    if (r.media) serie.push({
+      label: "Media", data: orizz(r.media), borderColor: col("--muted"), borderDash: [2, 4],
+      borderWidth: 1.5, pointRadius: 0,
+    });
+    grafici.push(new Chart(canvas, {
+      type: "line",
+      data: { datasets: serie },
+      options: {
+        responsive: true, maintainAspectRatio: false, animation: false, parsing: false,
+        interaction: { mode: "nearest", intersect: false },
+        plugins: {
+          legend: { position: "bottom", labels: { boxWidth: 14, color: col("--muted"), font: { size: 11 } } },
+          tooltip: { callbacks: {
+            title: items => { const d = new Date(items[0].parsed.x); return `${fmtData.format(d)}, ${fmtOra.format(d)}`; },
+            label: item => `${item.dataset.label}: ${euro(item.parsed.y)}`,
+          } },
+        },
+        scales: {
+          x: { type: "linear", min: xs[0], max: xs[xs.length - 1], grid: { color: col("--chart-grid") },
+               ticks: { color: col("--muted"), maxTicksLimit: 7, callback: v => fmtBreve.format(new Date(v)) } },
+          y: { grid: { color: col("--chart-grid") }, ticks: { color: col("--muted"), callback: v => euro(v) } },
+        },
+      },
+    }));
+  }
+}
+
+async function avvia() {
+  const contenitore = document.getElementById("ricerche");
+  try {
+    const [rj, rc] = await Promise.all([
+      fetch("data/dashboard.json?t=" + Date.now()),
+      fetch("data/storico.csv?t=" + Date.now()),
+    ]);
+    if (!rj.ok) throw new Error("dati non ancora disponibili");
+    dati = await rj.json();
+    if (rc.ok) {
+      for (const riga of parseCSV(await rc.text())) {
+        (storico[riga.ricerca] ||= []).push({ x: Date.parse(riga.ts), y: parseFloat(riga.prezzo) });
+      }
+    }
+  } catch (e) {
+    document.getElementById("aggiornato").textContent = "In attesa del primo controllo";
+    contenitore.innerHTML = `<section class="card"><div class="vuoto">Il radar non ha ancora salvato dati. Torna qui dopo il primo controllo (entro un'ora).</div></section>`;
+    return;
+  }
+  intestazione();
+  const ordine = { attiva: 0, "in pausa": 1, scaduta: 2 };
+  const ricerche = [...dati.ricerche].sort((a, b) => (ordine[a.stato] ?? 3) - (ordine[b.stato] ?? 3));
+  contenitore.innerHTML = ricerche.map(scheda).join("") ||
+    `<section class="card"><div class="vuoto">Nessuna ricerca nel config.</div></section>`;
+  disegna();
+}
+
+document.querySelectorAll(".toolbar button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".toolbar button").forEach(x => x.setAttribute("aria-pressed", "false"));
+  b.setAttribute("aria-pressed", "true");
+  periodo = Number(b.dataset.giorni);
+  if (dati) disegna();
+}));
+avvia();
+</script>
+</body>
+</html>

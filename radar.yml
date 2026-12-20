@@ -1,0 +1,77 @@
+name: Radar Voli
+
+on:
+  schedule:
+    - cron: "17 * * * *"        # ogni ora, al minuto 17
+  workflow_dispatch:            # pulsante "Run workflow" per un controllo a mano
+    inputs:
+      modalita:
+        description: "prova = messaggio di test + riepilogo subito"
+        type: choice
+        default: prova
+        options: [prova, normale]
+
+permissions:
+  contents: write     # per salvare lo storico nel progetto
+  pages: write        # per pubblicare la pagina con i grafici
+  id-token: write
+
+concurrency:
+  group: radar-voli
+  cancel-in-progress: false
+
+jobs:
+  controlla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.pagina.outputs.page_url }}
+    steps:
+      - name: Scarica il progetto
+        uses: actions/checkout@v6
+
+      - name: Prepara Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Installa le librerie
+        run: pip install -r requirements.txt
+
+      - name: Controlla i voli
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MODALITA: ${{ inputs.modalita || 'normale' }}
+        run: python -m radar
+
+      - name: Salva lo storico
+        if: always()
+        run: |
+          git config user.name "radar-voli"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/data
+          if git diff --cached --quiet; then
+            echo "Niente da salvare."
+            exit 0
+          fi
+          git commit -q -m "Prezzi aggiornati $(date -u +'%Y-%m-%d %H:%M') UTC"
+          for tentativo in 1 2 3; do
+            git pull -q --rebase && git push -q && exit 0
+            sleep 5
+          done
+          echo "Impossibile salvare lo storico in questo giro." && exit 1
+
+      - name: Prepara la pagina
+        if: always()
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+      - name: Pubblica la pagina
+        if: always()
+        id: pagina
+        continue-on-error: true   # se GitHub Pages non è ancora attivo, il radar funziona lo stesso
+        uses: actions/deploy-pages@v5
