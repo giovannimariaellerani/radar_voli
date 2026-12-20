@@ -150,7 +150,7 @@ const fmtData = new Intl.DateTimeFormat("it-IT", { timeZone: TZ, weekday: "short
 const fmtOra = new Intl.DateTimeFormat("it-IT", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
 const fmtBreve = new Intl.DateTimeFormat("it-IT", { timeZone: TZ, day: "2-digit", month: "2-digit" });
 const TIPI = { esatta: "Date precise", flessibile: "Date flessibili", ovunque: "Ovunque", paesi: "Paesi" };
-const FONTI = { ryanair: "Ryanair", google: "Google Voli" };
+const FONTI = { ryanair: "Ryanair", wizzair: "Wizz Air", google: "Google Voli" };
 let periodo = 30, dati = null, storico = {}, grafici = [];
 let ordine = "prezzo";
 try { ordine = localStorage.getItem("radar-ordine") || "prezzo"; } catch (e) {}

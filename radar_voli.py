@@ -187,6 +187,12 @@ def link_ryanair(origine: str, destinazione: str, andata: str, ritorno: str | No
     )
 
 
+def link_wizzair(origine: str, destinazione: str, andata: str, ritorno: str | None,
+                 adulti: int) -> str:
+    return (f"https://www.wizzair.com/it-it/booking/select-flight/{origine}/{destinazione}/"
+            f"{andata[:10]}/{ritorno[:10] if ritorno else 'null'}/{adulti}/0/0/null")
+
+
 def link_google(origine: str, destinazione: str, andata: str, ritorno: str | None,
                 adulti: int, solo_diretti: bool = False) -> str:
     """Link a una ricerca precisa su Google Voli (se la libreria è disponibile)."""
@@ -217,7 +223,7 @@ def link_google(origine: str, destinazione: str, andata: str, ritorno: str | Non
 # Lettura e controllo di config.yaml
 # ======================================================================
 
-FONTI_NOTE = ("ryanair", "google")
+FONTI_NOTE = ("ryanair", "wizzair", "google")
 PAROLE_OVUNQUE = {"", "ovunque", "*", "qualsiasi", "tutte"}
 
 
@@ -617,7 +623,7 @@ class Compito:
     andata: str | None = None  # solo per Google
     ritorno: str | None = None
     paese: str | None = None   # solo per Ryanair: tutto un paese
-    dal: str | None = None     # solo per Ryanair: finestra di partenza
+    dal: str | None = None     # Ryanair e Wizz Air: finestra di partenza
     al: str | None = None
 
 
@@ -629,7 +635,9 @@ CAMPI_STORICO = ["ts", "ricerca", "prezzo", "origine", "destinazione",
                  "andata", "ritorno", "compagnia", "fonte"]
 
 # Per quanto tempo un prezzo letto resta valido se la fonte non risponde.
-FRESCHEZZA = {"ryanair": timedelta(hours=6), "google": timedelta(hours=48)}
+FRESCHEZZA = {"ryanair": timedelta(hours=6), "wizzair": timedelta(hours=12),
+              "google": timedelta(hours=48)}
+CURSORI = ("cursori_google", "cursori_wizzair")   # rotazione delle richieste, per ricerca
 
 # Media della tratta: partenze entro ±45 giorni, almeno 3 prezzi.
 CAMPI_TRATTE = ["giorno", "origine", "destinazione", "tipo", "settimana", "prezzo"]
@@ -818,7 +826,8 @@ class Archivio:
             if vecchia is not None and vecchia != r.firma:
                 self.cache.pop(r.id, None)
                 self.stato.get("google_visti", {}).pop(r.id, None)
-                self.stato.get("cursori_google", {}).pop(r.id, None)
+                for sezione in CURSORI:
+                    self.stato.get(sezione, {}).pop(r.id, None)
                 cambiate.append(r)
             firme[r.id] = r.firma
         return cambiate
@@ -832,7 +841,7 @@ class Archivio:
             for k in [k for k, v in self.cache[rid].items()
                       if ora - da_iso(v["ts"]) > timedelta(days=3)]:
                 del self.cache[rid][k]
-        for sezione in ("google_visti", "cursori_google", "avvisi", "firme"):
+        for sezione in ("google_visti", *CURSORI, "avvisi", "firme"):
             blocco = self.stato.get(sezione, {})
             for rid in [r for r in blocco if r not in ids_validi]:
                 del blocco[rid]
@@ -1090,7 +1099,7 @@ class GoogleVoli:
 
     def compiti(self, r: Ricerca, oggi: date) -> list[Compito]:
         if r.destinazioni is None:
-            return []  # la ricerca "ovunque" la fa solo Ryanair
+            return []  # la ricerca "ovunque" la fanno Ryanair e Wizz Air
         compiti = []
         notti = range(r.notti[0], r.notti[1] + 1) if r.notti else [None]
         for giorno in date_tra(max(r.andata_dal, oggi), r.andata_al):
@@ -1159,10 +1168,232 @@ class GoogleVoli:
 
 
 # ======================================================================
+# Fonte Wizz Air
+# ======================================================================
+#
+# Le stesse API pubbliche che usa il sito wizzair.com, senza iscrizione
+# (verificate dal vivo il 20/12/2026 da un server di data center):
+#  - la versione delle API si legge dalla pagina iniziale (be.wizzair.com/29.33.0);
+#  - asset/map: tutte le rotte, con nome e paese di ogni aeroporto;
+#  - search/timetable: per ogni giorno il prezzo più basso, a persona, in euro
+#    (anche per i ritorni dai paesi senza euro), separato per andata e ritorno.
+# La ricerca completa (search/search) è protetta da un anti-robot e non si usa.
+
+WIZZ_SITO = "https://www.wizzair.com/it-it"
+WIZZ_VERSIONE = "29.33.0"   # usata solo se la pagina iniziale non dice quella attuale
+WIZZ_FINESTRA = 42          # giorni al massimo per andata e per ritorno in una richiesta
+WIZZ_MAX_PER_GIRO = 40      # richieste a Wizz Air per giro orario (le altre a rotazione)
+WIZZ_INTESTAZIONI = {"Accept": "application/json, text/plain, */*",
+                     "Origin": "https://www.wizzair.com", "Referer": "https://www.wizzair.com/it-it"}
+
+
+def _http_wizz_predefinito():
+    """Restituisce chiedi(metodo, url, corpo) -> (stato HTTP, testo), imitando un browser."""
+    try:
+        import primp
+
+        client = primp.Client(impersonate="chrome_145", impersonate_os="windows",
+                              follow_redirects=True, timeout=40)
+
+        def chiedi(metodo: str, url: str, corpo: dict | None = None) -> tuple[int, str]:
+            if metodo == "POST":
+                risposta = client.post(url, json=corpo, headers={
+                    **WIZZ_INTESTAZIONI, "Content-Type": "application/json"})
+            else:
+                risposta = client.get(url, headers=WIZZ_INTESTAZIONI)
+            return risposta.status_code, risposta.text
+
+        return chiedi
+    except ImportError:
+        import requests
+
+        sessione = requests.Session()
+        sessione.headers.update({
+            "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                           "(KHTML, like Gecko) Chrome/145.0 Safari/537.36"),
+            **WIZZ_INTESTAZIONI,
+        })
+
+        def chiedi(metodo: str, url: str, corpo: dict | None = None) -> tuple[int, str]:
+            risposta = sessione.request(metodo, url, json=corpo, timeout=40)
+            return risposta.status_code, risposta.text
+
+        return chiedi
+
+
+class WizzAir:
+    nome = "wizzair"
+    etichetta = "Wizz Air"
+
+    def __init__(self, chiedi=None):
+        self._chiedi = chiedi
+        self._base: str | None = None
+        self._aeroporti: dict | None = None   # codice -> {"nome", "paese"}
+        self._rotte: dict | None = None       # partenza -> mete con volo diretto
+
+    # ---------- versione delle API e rotte (una volta per giro) ----------
+    def _http(self, metodo: str, url: str, corpo: dict | None = None) -> tuple[int, str]:
+        if self._chiedi is None:
+            self._chiedi = _http_wizz_predefinito()
+        return self._chiedi(metodo, url, corpo)
+
+    def base(self) -> str:
+        if self._base is None:
+            versione = WIZZ_VERSIONE
+            try:
+                stato, testo = self._http("GET", WIZZ_SITO)
+                trovata = re.search(r"be\.wizzair\.com/(\d+\.\d+\.\d+)", testo or "")
+                if stato == 200 and trovata:
+                    versione = trovata.group(1)
+            except Exception:
+                pass   # si prova con la versione nota
+            self._base = f"https://be.wizzair.com/{versione}/Api"
+        return self._base
+
+    def carica_rotte(self) -> None:
+        if self._rotte is not None:
+            return
+        stato, testo = self._http("GET", self.base() + "/asset/map?languageCode=it-it")
+        if stato != 200:
+            raise FonteErrore(f"mappa delle rotte: HTTP {stato}")
+        try:
+            citta = json.loads(testo).get("cities") or []
+        except (ValueError, AttributeError):
+            raise FonteErrore("mappa delle rotte non valida") from None
+        finti = {c.get("iata") for c in citta if c.get("isFakeStation")}
+        self._aeroporti = {c["iata"]: {"nome": c.get("shortName") or c["iata"],
+                                       "paese": (c.get("countryCode") or "").lower()}
+                           for c in citta if c.get("iata")}
+        self._rotte = {
+            c["iata"]: sorted({x["iata"] for x in c.get("connections") or []
+                               if x.get("iata") and x["iata"] not in finti
+                               and x.get("isDirectFlight", True) and not x.get("isConnected")})
+            for c in citta if c.get("iata")}
+
+    def mete(self, r: Ricerca, origine: str) -> list[str]:
+        """Le mete della ricerca che Wizz Air vola da `origine`."""
+        self.carica_rotte()
+        servite = self._rotte.get(origine, [])
+        if r.destinazioni is None:
+            scelte = list(servite)
+        else:
+            scelte = [d for d in servite if d in r.destinazioni
+                      or self._aeroporti.get(d, {}).get("paese") in r.paesi]
+        return [d for d in scelte if d != origine and d not in r.escludi]
+
+    # ---------- richieste ----------
+    def finestre(self, r: Ricerca, oggi: date) -> list[tuple[date, date]]:
+        """Blocchi di date di partenza: andata e ritorno devono stare in 42 giorni."""
+        larghezza = WIZZ_FINESTRA - ((r.notti[1] - r.notti[0]) if r.notti else 0)
+        larghezza = max(1, larghezza)
+        dal, fine = max(r.andata_dal, oggi), r.andata_al
+        blocchi = []
+        while dal <= fine:
+            al = min(dal + timedelta(days=larghezza - 1), fine)
+            blocchi.append((dal, al))
+            dal = al + timedelta(days=1)
+        return blocchi
+
+    def compiti(self, r: Ricerca, oggi: date) -> list[Compito]:
+        compiti = []
+        for dal, al in self.finestre(r, oggi):
+            d1, d2 = dal.isoformat(), al.isoformat()
+            for o in r.partenze:
+                for d in self.mete(r, o):
+                    compiti.append(Compito(chiave=f"{o}|{d}|{d1}", origine=o, destinazione=d,
+                                           dal=d1, al=d2))
+        return compiti
+
+    def esegui(self, r: Ricerca, c: Compito, oggi: date) -> list[Offerta]:
+        dal, al = date.fromisoformat(c.dal), date.fromisoformat(c.al)
+        voli = [{"departureStation": c.origine, "arrivalStation": c.destinazione,
+                 "from": dal.isoformat(), "to": al.isoformat()}]
+        if r.notti:
+            a, b = r.notti
+            voli.append({"departureStation": c.destinazione, "arrivalStation": c.origine,
+                         "from": (dal + timedelta(days=a)).isoformat(),
+                         "to": (al + timedelta(days=b)).isoformat()})
+        corpo = {"flightList": voli, "priceType": "regular", "adultCount": r.passeggeri,
+                 "childCount": 0, "infantCount": 0}
+        stato, testo = self._http("POST", self.base() + "/search/timetable", corpo)
+        if stato in (400, 404):
+            return []   # tratta non servita in quelle date: nessun prezzo, non un guasto
+        if stato >= 300:
+            raise FonteErrore(f"HTTP {stato}")
+        try:
+            dati = json.loads(testo)
+        except ValueError:
+            raise FonteErrore(f"risposta non valida (HTTP {stato})") from None
+        return self.interpreta(dati, r, c, oggi)
+
+    @staticmethod
+    def _giorni(elenco) -> dict[str, tuple[float, str]]:
+        """giorno -> (prezzo, quando). 'quando' ha l'orario se quel giorno c'è un solo volo."""
+        giorni = {}
+        for v in elenco or []:
+            prezzo = v.get("price") or {}
+            giorno = (v.get("departureDate") or "")[:10]
+            # "checkPrice" e "noData": nessun prezzo pubblicato per quel giorno
+            if (v.get("priceType") != "price" or not prezzo.get("amount")
+                    or prezzo.get("currencyCode") != "EUR" or len(giorno) != 10):
+                continue
+            orari = sorted(v.get("departureDates") or [])
+            quando = orari[0][:16] if len(orari) == 1 else giorno
+            giorni[giorno] = (float(prezzo["amount"]), quando)
+        return giorni
+
+    def interpreta(self, dati: dict, r: Ricerca, c: Compito, oggi: date) -> list[Offerta]:
+        """Unisce andate e ritorni secondo le notti della ricerca e tiene, per ogni
+        settimana di partenza, la combinazione più economica (come fa Ryanair)."""
+        andate = self._giorni(dati.get("outboundFlights"))
+        ritorni = self._giorni(dati.get("returnFlights"))
+        migliori: dict[date, tuple[float, str, str | None]] = {}
+        for giorno, (p_andata, q_andata) in andate.items():
+            d = date.fromisoformat(giorno)
+            if d < max(r.andata_dal, oggi) or d > r.andata_al:
+                continue
+            if r.giorni_partenza and d.weekday() not in r.giorni_partenza:
+                continue
+            candidati = []
+            if r.notti:
+                for n in range(r.notti[0], r.notti[1] + 1):
+                    rit = ritorni.get((d + timedelta(days=n)).isoformat())
+                    if rit:
+                        candidati.append((round(p_andata + rit[0], 2), q_andata, rit[1]))
+            else:
+                candidati.append((round(p_andata, 2), q_andata, None))
+            for cand in candidati:
+                settimana = lunedi(d)
+                if settimana not in migliori or cand[0] < migliori[settimana][0]:
+                    migliori[settimana] = cand
+        if self._aeroporti is None:
+            self._aeroporti = {}
+        meta = self._aeroporti.get(c.destinazione, {})
+        nome = meta.get("nome") or nome_aeroporto(c.destinazione)
+        return [Offerta(
+            origine=c.origine,
+            destinazione=c.destinazione,
+            destinazione_nome=nome,
+            citta=nome,
+            andata=andata,
+            ritorno=ritorno,
+            prezzo=prezzo,   # Wizz Air dà già il prezzo a persona (verificato con 1 e 2 adulti)
+            compagnia="Wizz Air",
+            voli="",
+            scali=0,
+            fonte=self.nome,
+            link=link_wizzair(c.origine, c.destinazione, andata, ritorno, r.passeggeri),
+            link_google=link_google(c.origine, c.destinazione, andata, ritorno, r.passeggeri,
+                                    r.solo_diretti),
+            paese=meta.get("paese", ""),
+        ) for prezzo, andata, ritorno in (migliori[s] for s in sorted(migliori))]
+
+
+# ======================================================================
 # Regole degli avvisi e testi dei messaggi
 # ======================================================================
 
-ETICHETTE_FONTI = {"ryanair": "Ryanair", "google": "Google Voli"}
+ETICHETTE_FONTI = {"ryanair": "Ryanair", "wizzair": "Wizz Air", "google": "Google Voli"}
 NOTA = ("<i>Prezzo del solo volo, a persona: bagaglio grande e servizi extra esclusi. "
         "Controlla sempre sul sito prima di prenotare.</i>")
 MAX_SINGOLI = 3       # fino a 3 voli: un messaggio ciascuno; di più: un elenco
@@ -1528,9 +1759,10 @@ class Telegram:
 # ======================================================================
 
 SOGLIA_GUASTO = 6                       # controlli falliti di fila prima di avvisare
-PAUSE = {"ryanair": (0.6, 1.5), "google": (2.0, 4.5)}   # secondi tra una richiesta e l'altra
-TENTATIVI = {"ryanair": 3, "google": 2}  # tentativi per ogni richiesta prima di arrendersi
-CLASSI_FONTI = {"ryanair": Ryanair, "google": GoogleVoli}
+# secondi di pausa tra una richiesta e l'altra
+PAUSE = {"ryanair": (0.6, 1.5), "wizzair": (0.8, 1.8), "google": (2.0, 4.5)}
+TENTATIVI = {"ryanair": 3, "wizzair": 2, "google": 2}  # tentativi per richiesta
+CLASSI_FONTI = {"ryanair": Ryanair, "wizzair": WizzAir, "google": GoogleVoli}
 
 
 def url_pagina() -> str | None:
@@ -1553,12 +1785,16 @@ def _da_ripetere(precedente: dict | None, testo: str, ora: datetime) -> bool:
 
 def pianifica_google(ricerche: list[Ricerca], fonte, stato: dict, massimo: int,
                      oggi: date) -> list:
-    """Sceglie quali combinazioni chiedere a Google in questo giro.
+    """Sceglie quali combinazioni chiedere a Google in questo giro."""
+    return pianifica(ricerche, fonte, stato.setdefault("cursori_google", {}), massimo, oggi)
 
-    Le ricerche con poche combinazioni vengono controllate sempre; le altre
-    a rotazione, ripartendo ogni volta da dove si era rimasti.
+
+def pianifica(ricerche: list[Ricerca], fonte, cursori: dict, massimo: int, oggi: date) -> list:
+    """Sceglie quali richieste fare a una fonte in questo giro (Google, Wizz Air).
+
+    Le ricerche con poche richieste (fino a 4) vengono controllate sempre; le altre
+    a rotazione, ripartendo ogni volta da dove si era rimasti (`cursori`).
     """
-    cursori = stato.setdefault("cursori_google", {})
     piano, a_rotazione = [], []
     for r in ricerche:
         compiti = fonte.compiti(r, oggi)
@@ -1675,6 +1911,17 @@ def esegui(radice: Path, ora: datetime, modalita: str = "normale", fonti: dict |
         for r in attive:
             for compito in fonti["ryanair"].compiti(r, oggi):
                 chiama(fonti["ryanair"], r, compito)
+    if "wizzair" in fonti:
+        try:   # serve la mappa delle rotte: se non arriva, Wizz Air salta questo giro
+            piano = pianifica(attive, fonti["wizzair"], stato.setdefault("cursori_wizzair", {}),
+                              WIZZ_MAX_PER_GIRO, oggi)
+        except Exception as e:
+            piano = []
+            esiti["wizzair"]["ko"] += 1
+            esiti["wizzair"]["errore"] = f"{type(e).__name__}: {e}"[:200]
+            print(f"  [Wizz Air] rotte non disponibili → {esiti['wizzair']['errore']}")
+        for r, compito in piano:
+            chiama(fonti["wizzair"], r, compito)
     if "google" in fonti:
         for r, compito in pianifica_google(attive, fonti["google"], stato,
                                            imp.google_max_per_controllo, oggi):

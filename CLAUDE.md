@@ -26,7 +26,7 @@ pubblico `giovannimariaellerani/radar_voli`; la pagina con i grafici è su GitHu
 | `index.html` | Pagina dello storico: legge `data/dashboard.json` e `data/storico.csv` |
 | `.github/workflows/radar.yml` | Giro orario (cron `17 * * * *`), salvataggio dati, pubblicazione pagina |
 | `requirements.txt` | `fast-flights==3.1.0`, `primp==2.0.2`, `typing_extensions`, `PyYAML`, `requests`, `tzdata` |
-| `tests/test_radar.py` | 26 prove offline (nessuna rete), usano `tests/config_esempio.yaml` |
+| `tests/test_radar.py` | 29 prove offline (nessuna rete), usano `tests/config_esempio.yaml` |
 | `dati/` | Scritta solo dal bot su GitHub: `storico.csv`, `tratte.csv`, `stato.json`, `cache.json`, `dashboard.json` |
 | `note/` | Guida di installazione e registro di progetto (`note/registro.md` è il riferimento) |
 
@@ -63,21 +63,31 @@ con i commit orari del bot. Prima di ogni push fai `git pull --rebase`.
 3. **Ryanair** (`services-api.ryanair.com/farfnd/v4/roundTripFares` e `oneWayFares`): ogni ricerca
    è divisa in blocchi di 14 giorni × partenze × destinazioni. Una chiamata restituisce la tariffa più
    bassa per ogni meta del blocco, ordinate per prezzo (circa 25 al massimo).
-4. **Google Voli** (libreria `fast-flights` 3.1.0: `create_query`, `FlightQuery`, `Passengers`,
+4. **Wizz Air** (classe `WizzAir`, API del sito senza iscrizione): la versione delle API si legge dalla
+   pagina `www.wizzair.com/it-it` (`be.wizzair.com/29.33.0` il 20/12/2026; se manca usa `WIZZ_VERSIONE`);
+   `asset/map` dà le rotte (una volta per giro); `search/timetable` (POST) dà per ogni giorno il prezzo
+   più basso di andata e di ritorno, separati. Il codice li abbina secondo le notti e tiene la
+   combinazione più economica per settimana di partenza. Blocchi di date tali che andata e ritorno
+   stiano in 42 giorni; una richiesta per partenza × meta × blocco; al massimo 40 per giro
+   (`WIZZ_MAX_PER_GIRO`), le ricerche con più di 4 richieste a rotazione (`cursori_wizzair`). Fa anche
+   "ovunque" e i paesi (tutte le mete Wizz da VCE/TSF). Se la mappa delle rotte non arriva, Wizz salta
+   il giro.
+5. **Google Voli** (libreria `fast-flights` 3.1.0: `create_query`, `FlightQuery`, `Passengers`,
    `get_flights`, `FlightsNotFound`): una combinazione aeroporti+date per richiesta, al massimo 15 per
    giro (`google_max_per_controllo`). Le ricerche con al massimo 4 combinazioni si controllano a ogni
    giro, le altre a rotazione (`cursori_google` in `stato.json`). Non cerca per paese né "ovunque".
-5. Ogni richiesta ha 3 tentativi (Google 2), con attesa più lunga su HTTP 429. Se le prime 3 richieste
+6. Ogni richiesta ha 3 tentativi (Wizz Air e Google 2), con attesa più lunga su HTTP 429. Se le prime 3 richieste
    di una fonte falliscono tutte, le altre di quel giro si saltano.
-6. Le offerte vanno in `cache.json` (validità: Ryanair 6 h, Google 48 h); ogni prezzo visto, anche
+7. Le offerte vanno in `cache.json` (validità: Ryanair 6 h, Wizz Air 12 h, Google 48 h); ogni prezzo visto, anche
    fuori budget, alimenta `tratte.csv` (minimo del giorno per tratta e settimana di partenza).
-7. Per ogni ricerca: offerte unite e ordinate, confronto con la **media della tratta**, regole degli
+8. Per ogni ricerca: offerte unite e ordinate, confronto con la **media della tratta**, regole degli
    avvisi, una riga in `storico.csv` (il prezzo migliore del giro), scheda in `dashboard.json`.
-8. Il workflow salva `dati/` con un commit, copia `index.html` + `dashboard.json` + `storico.csv` in
+9. Il workflow salva `dati/` con un commit, copia `index.html` + `dashboard.json` + `storico.csv` in
    `_site/` e lo pubblica su Pages (deploy con `continue-on-error`).
 
 Sezioni di `radar_voli.py`, in ordine: aeroporti/date/prezzi/link · lettura di `config.yaml` · struttura
-dati (`Offerta`, `Compito`) · archivio su file (`Archivio`) · fonte Ryanair · fonte Google Voli · regole
+dati (`Offerta`, `Compito`) · archivio su file (`Archivio`) · fonte Ryanair · fonte Google Voli ·
+fonte Wizz Air · regole
 e testi degli avvisi · invio Telegram · giro completo (`esegui`) · avvio (`main`).
 
 ## Regole degli avvisi (comportamento attuale)
@@ -93,8 +103,9 @@ e testi degli avvisi · invio Telegram · giro completo (`esegui`) · avvio (`ma
 - Fino a 3 voli: un messaggio ciascuno; di più: un elenco con i 5 più convenienti rispetto alla media.
 - Riepilogo giornaliero all'`ora_riepilogo` (ora di Roma); avviso se una fonte fallisce 6 giri di fila
   e quando torna.
-- Budget a persona, andata e ritorno. Sia Google sia Ryanair danno il totale per tutti i passeggeri:
+- Budget a persona, andata e ritorno. Google e Ryanair danno il totale per tutti i passeggeri:
   il codice lo divide (Ryanair verificato dal vivo il 20/12/2026: 46,28 € con 1 adulto, 92,56 € con 2).
+  Wizz Air dà già il prezzo a persona (verificato con 1 e 2 adulti): non si divide.
 
 ## Da non rompere
 
@@ -115,12 +126,20 @@ e testi degli avvisi · invio Telegram · giro completo (`esegui`) · avvio (`ma
 - API Ryanair verificate dal vivo il 20/12/2026: `market=it-it`, `durationFrom/To` = notti,
   `outboundDepartureDaysOfWeek=FRIDAY,SATURDAY` funziona, `arrivalCountryCode=es` funziona,
   `limit=100` viene rifiutato (`InvalidLimit`). HTTP 400/404 = tratta non servita (non è un guasto).
+- API Wizz Air verificate dal vivo il 20/12/2026 (da un server di data center): `asset/map` e
+  `search/timetable` rispondono senza iscrizione; `search/search` è protetta (Kasada, HTTP 429) e non
+  si usa. Prezzi in euro anche per i ritorni da paesi senza euro; i giorni con `priceType` diverso da
+  `price` (`checkPrice`, `noData`) non hanno prezzo. `wizzair.com/buildnumber` dà 404: la versione si
+  legge dalla pagina iniziale. Link di prenotazione: `/it-it/booking/select-flight/VCE/BCN/andata/ritorno/1/0/0/null`.
 
 ## Fonti scartate (non riproporle senza motivo)
 
 Amadeus Self-Service (chiuso il 17/07/2026) · Kiwi Tequila (solo su invito) · SerpApi (250 ricerche
-gratis al mese, troppo poche) · Skyscanner (nessun accesso gratuito) · Travelpayouts (prezzi in cache,
-iscrizione: possibile aggiunta futura per "ovunque").
+gratis al mese, troppo poche) · Skyscanner (solo partner approvati, ricontrollato il 20/12/2026) ·
+Travelpayouts (prezzi in cache, iscrizione: possibile aggiunta futura per "ovunque") · Volotea diretto
+(anti-robot Incapsula) · easyJet tariffe complete (`routepricing` vuoto senza browser; "Inspire me" dà
+solo date di esempio di sola andata) · AZair (risultati inaffidabili in automatico) · servizi Apify
+(a pagamento).
 
 ## Stato e prossimi passi
 
@@ -132,7 +151,7 @@ maggio-luglio".
 - Lanciare una prova: da `gh` solo l'API REST funziona
   (`gh api -X POST repos/giovannimariaellerani/radar_voli/actions/workflows/radar.yml/dispatches
   -f ref=main -f 'inputs[modalita]=prova'`), poi leggi il log del passaggio "Controlla i voli":
-  servono le righe `Ryanair: N richieste riuscite` e `Google Voli: N richieste riuscite`.
+  servono le righe `Ryanair: N richieste riuscite` e `Wizz Air: N richieste riuscite`.
 - Se una fonte non risponde dai server di GitHub, riporta l'errore a Giovanni e proponi soluzioni
   gratuite.
 - **Google Voli non funziona** (primo giro del 20/12/2026: 0 richieste riuscite, `IndexError` in
@@ -144,6 +163,9 @@ maggio-luglio".
   sia dai server di GitHub sia dalla sessione di Claude Code. Google è spento in `config.yaml`
   (`fonti: [ryanair]`) finché non c'è un modo gratuito che funzioni.
 - Ryanair funziona dai server di GitHub (30 richieste su 30) e Telegram riceve i messaggi.
+- **Wizz Air** aggiunta il 20/12/2026 (`fonti: [ryanair, wizzair]`): giro di prova dalla sessione di
+  Claude Code 40 richieste su 40; da verificare il primo giro sui server di GitHub (riga
+  `Wizz Air: N richieste riuscite`).
 - Aperto: riepilogo giornaliero anche come chat Claude.
 
 ## Origine e riferimenti
