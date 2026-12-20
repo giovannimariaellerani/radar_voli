@@ -7,10 +7,10 @@ Ultimo aggiornamento: 2026-12-20
 ## Stato
 
 - **Obiettivo**: bot personale che controlla ogni ora i prezzi dei voli da VCE e TSF, salva lo storico e avvisa su Telegram solo per gli affari. Ispirato al reel “Radar Voli” di @casti.creates ([post](https://www.instagram.com/p/DhIprsgPI7m)).
-- **Prossimo passo**: leggere l’esito del primo giro di prova lanciato da Claude Code dopo l’allineamento del repo (righe “richieste riuscite / fallite” di Ryanair e Google Voli, messaggio Telegram, pagina dello storico).
+- **Prossimo passo**: far funzionare Google Voli con un browser automatico (Chromium) sui server di GitHub, gratis; nel frattempo il radar va avanti con Ryanair.
 - **Domande aperte**:
-  - Ryanair e Google Voli rispondono dai server di GitHub? Prova lanciata il 2026-12-20, esito da registrare.
-  - Con 2 passeggeri Ryanair dà il prezzo a persona o il totale? Da confrontare con Google Voli nella ricerca “Barcellona un weekend”.
+  - Il browser automatico riesce a leggere Google Voli dai server di GitHub? Da provare.
+  - Finché Google Voli fallisce, dopo 6 giri di fila arriva su Telegram l’avviso “Google Voli non risponde”: atteso, non è un guasto nuovo.
   - Riepilogo giornaliero anche come chat Claude (attività programmata)? Rimandato.
 
 ## Vincoli
@@ -47,6 +47,9 @@ Ultimo aggiornamento: 2026-12-20
 * &#91;2026-12-20\] Claude Code ha allineato il repo `giovannimariaellerani/radar_voli` (conferma di Giovanni prima del push): struttura a file unico caricata, tolti i 12 vecchi file della radice, `skyscanner` tolto dalle fonti.
 * &#91;2026-12-20\] Ricerche facili da modificare (scelte da Giovanni): (1) l’id di una ricerca dipende solo dal nome, quindi cambiando date, mete, partenze o notti lo storico resta e si azzerano solo le offerte salvate con i vecchi parametri; (2) una ricerca scritta male viene saltata e spiegata su Telegram (una volta, poi ogni 24 h), nel riepilogo e in cima alla pagina; un’impostazione sbagliata torna al valore predefinito; il radar si ferma solo se il file non si legge o non resta nessuna ricerca valida; (3) pulsante “✏️ Modifica ricerche” in cima alla pagina dello storico; (4) promemoria di tutti i campi in cima a `config.yaml`. Motivo: Giovanni vuole poter cambiare le ricerche in corso d’opera senza difficoltà.
 * &#91;2026-12-20\] Ricerca “Ovunque sotto 50 euro in primavera” rinominata “Ovunque sotto 70 euro maggio-luglio” (budget e date invariati) — il nome non corrispondeva a budget e date; lo storico era vuoto.
+
+* &#91;2026-12-20\] Prezzo Ryanair diviso per il numero di passeggeri — il fare finder dà il totale, non il prezzo a persona; prima i prezzi della ricerca “Barcellona un weekend” (2 persone) risultavano doppi. Lo storico dei primi due giri di quella ricerca e i prezzi di quei giri in `tratte.csv` restano doppi (dati/ non si tocca a mano): si diluiscono nei giorni seguenti.
+* &#91;2026-12-20\] Google Voli: Giovanni ha scelto di provare un browser automatico (gratis, sui server di GitHub) invece di spegnere la fonte o di usare servizi a pagamento. Google resta acceso in `config.yaml` nel frattempo.
 
 ## Dati esatti
 
@@ -85,6 +88,11 @@ Ultimo aggiornamento: 2026-12-20
 * &#91;2026-12-20\] Prove offline: 25 test superati, anche con Python 3.12 e librerie installate da zero.
 * &#91;2026-12-20\] Prova da riga di comando (solo API REST di `gh`): `gh api -X POST repos/giovannimariaellerani/radar_voli/actions/workflows/radar.yml/dispatches -f ref=main -f 'inputs[modalita]=prova'`.
 
+* &#91;2026-12-20\] Primo giro di prova dopo l’allineamento (run 50644308164, modalità prova): `Ryanair: 30 richieste riuscite, 0 fallite`; `Google Voli: 0 richieste riuscite, 3 fallite, 12 saltate perché la fonte non risponde` con `IndexError: list index out of range`; `Messaggi inviati: 5`; storico salvato e pagina pubblicata.
+* &#91;2026-12-20\] Ryanair, stesso volo VCE→BCN 11–13 mar 2027: 1 adulto andata 27,29 + ritorno 18,99 = 46,28 €; 2 adulti 54,58 + 37,98 = 92,56 €.
+* &#91;2026-12-20\] Errore Google riprodotto: `fast_flights/parser.py` riga 59, `payload[7][1][0]`. La pagina ricevuta è quella iniziale di Google Voli (titolo “Trova voli economici nel mondo…”), con le date lette e gli aeroporti vuoti; `ds:1` di 204 caratteri. Con l’indirizzo `/travel/flights/search` e gli aeroporti nel formato del sito (`{1: 1, 2: "VCE"}`) a volte arriva una pagina di risultati con `errorHasStatus: true`, a volte senza `ds:1`.
+* &#91;2026-12-20\] Ambiente cloud personale “radar_voli” per le sessioni di Claude Code: rete aperta verso `www.google.com`, `consent.google.com`, `services-api.ryanair.com`; script di preparazione `pip install -q -r requirements-dev.txt` (non ancora provato in una sessione nuova).
+
 ## Provato e scartato
 
 - &#91;2026-12-20\] Amadeus Self-Service API — chiusa il 17 luglio 2026, chiavi disattivate.
@@ -96,6 +104,9 @@ Ultimo aggiornamento: 2026-12-20
 - &#91;2026-12-20\] Comandi via Telegram (es. `/cerca VCE LON 60`) — Giovanni ha scelto di modificare il file.
 
 * &#91;2026-12-20\] Caricamento di cartelle dal sito GitHub — la cartella `.github` nascosta non è partita e le cartelle `radar/` e `docs/` sono finite “appiattite” nella radice (l’`__init__.py` di `sources` sovrascritto). Sostituito dalla struttura a file unico.
+* &#91;2026-12-20\] `fast-flights` 3.1.0 così com’è, senza browser — Google manda pagine senza voli: 0 richieste riuscite dai server di GitHub e dalla sessione di Claude Code. È l’ultima versione su PyPI (18/08/2026).
+* &#91;2026-12-20\] Integrazioni di `fast-flights` Bright Data e SearchApi — a pagamento, escluse dal vincolo “solo gratis”.
+* &#91;2026-12-20\] Aeroporti nel formato del sito (`{1: 1, 2: codice}`) e indirizzo `/search` — risposte di Google incostanti, nessun volo letto.
 
 ## Archivio
 

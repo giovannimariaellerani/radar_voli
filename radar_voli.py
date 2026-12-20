@@ -1041,8 +1041,9 @@ class Ryanair:
                 citta=citta.get("name") or arrivo.get("name") or dest,
                 andata=andata,
                 ritorno=ritorno,
-                # Il fare finder mostra il prezzo a persona.
-                prezzo=round(float(prezzo["value"]), 2),
+                # Il fare finder dà il totale per tutti i passeggeri (verificato il
+                # 20/12/2026: 46,28 € con 1 adulto, 92,56 € con 2): lo riporto a persona.
+                prezzo=round(float(prezzo["value"]) / r.passeggeri, 2),
                 compagnia="Ryanair",
                 voli=voli.strip(),
                 scali=0,

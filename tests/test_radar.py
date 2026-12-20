@@ -626,3 +626,21 @@ def test_config_senza_sezioni_o_fermo_in_pagina(cartella):
                   attesa=False) == 1
     dash = json.loads((cartella / "dati" / "dashboard.json").read_text())
     assert "ricerche:" in dash["errore_config"] and dash["ricerche"] == []
+
+
+def test_ryanair_prezzo_a_persona(tmp_path):
+    # Con 2 adulti il fare finder dà il totale (verificato dal vivo il 20/12/2026)
+    _, [r] = scrivi_config(tmp_path, """
+  - nome: Due persone
+    partenze: [VCE]
+    destinazione: LTN
+    andata_dal: 2027-03-01
+    andata_al: 2027-03-14
+    notti: [2, 3]
+    budget: 50
+    passeggeri: 2
+""")
+    totale = {"fares": [tariffa("VCE", "LTN", "Londra (Luton)", "Londra", "2027-03-04T19:35:00",
+                                "2027-03-06T11:00:00", 43.08, 44.70)]}
+    [o] = Ryanair(http_get=lambda url, p: totale).interpreta(totale, r)
+    assert o.prezzo == 43.89 and "adults=2" in o.link

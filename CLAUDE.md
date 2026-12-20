@@ -26,7 +26,7 @@ pubblico `giovannimariaellerani/radar_voli`; la pagina con i grafici è su GitHu
 | `index.html` | Pagina dello storico: legge `data/dashboard.json` e `data/storico.csv` |
 | `.github/workflows/radar.yml` | Giro orario (cron `17 * * * *`), salvataggio dati, pubblicazione pagina |
 | `requirements.txt` | `fast-flights==3.1.0`, `primp==2.0.2`, `typing_extensions`, `PyYAML`, `requests`, `tzdata` |
-| `tests/test_radar.py` | 25 prove offline (nessuna rete), usano `tests/config_esempio.yaml` |
+| `tests/test_radar.py` | 26 prove offline (nessuna rete), usano `tests/config_esempio.yaml` |
 | `dati/` | Scritta solo dal bot su GitHub: `storico.csv`, `tratte.csv`, `stato.json`, `cache.json`, `dashboard.json` |
 | `note/` | Guida di installazione e registro di progetto (`note/registro.md` è il riferimento) |
 
@@ -93,7 +93,8 @@ e testi degli avvisi · invio Telegram · giro completo (`esegui`) · avvio (`ma
 - Fino a 3 voli: un messaggio ciascuno; di più: un elenco con i 5 più convenienti rispetto alla media.
 - Riepilogo giornaliero all'`ora_riepilogo` (ora di Roma); avviso se una fonte fallisce 6 giri di fila
   e quando torna.
-- Budget a persona, andata e ritorno. Google dà il totale per tutti i passeggeri: il codice lo divide.
+- Budget a persona, andata e ritorno. Sia Google sia Ryanair danno il totale per tutti i passeggeri:
+  il codice lo divide (Ryanair verificato dal vivo il 20/12/2026: 46,28 € con 1 adulto, 92,56 € con 2).
 
 ## Da non rompere
 
@@ -134,6 +135,12 @@ maggio-luglio".
   servono le righe `Ryanair: N richieste riuscite` e `Google Voli: N richieste riuscite`.
 - Se una fonte non risponde dai server di GitHub, riporta l'errore a Giovanni e proponi soluzioni
   gratuite.
+- **Google Voli non funziona** (primo giro del 20/12/2026: 0 richieste riuscite, `IndexError` in
+  `fast_flights/parser.py` su `payload[7][1][0]`). Google risponde con la pagina iniziale o con una
+  pagina senza voli (`ds:1` di circa 200 caratteri): i risultati arrivano dopo, via JavaScript.
+  `fast-flights` 3.1.0 è l'ultima versione; le sue integrazioni alternative (Bright Data, SearchApi) sono
+  a pagamento. Giovanni ha scelto di provare un browser automatico (Chromium) sui server di GitHub.
+- Ryanair funziona dai server di GitHub (30 richieste su 30) e Telegram riceve i messaggi.
 - Aperto: riepilogo giornaliero anche come chat Claude.
 
 ## Origine e riferimenti
