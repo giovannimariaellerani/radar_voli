@@ -139,7 +139,10 @@ maggio-luglio".
   `fast_flights/parser.py` su `payload[7][1][0]`). Google risponde con la pagina iniziale o con una
   pagina senza voli (`ds:1` di circa 200 caratteri): i risultati arrivano dopo, via JavaScript.
   `fast-flights` 3.1.0 è l'ultima versione; le sue integrazioni alternative (Bright Data, SearchApi) sono
-  a pagamento. Giovanni ha scelto di provare un browser automatico (Chromium) sui server di GitHub.
+  a pagamento. Provato anche un browser automatico (Chromium + Playwright, modulo compilato come una
+  persona): il modulo funziona, ma Google risponde ai risultati (`GetShoppingResults`) con `ErrorResponse`,
+  sia dai server di GitHub sia dalla sessione di Claude Code. Google è spento in `config.yaml`
+  (`fonti: [ryanair]`) finché non c'è un modo gratuito che funzioni.
 - Ryanair funziona dai server di GitHub (30 richieste su 30) e Telegram riceve i messaggi.
 - Aperto: riepilogo giornaliero anche come chat Claude.
 

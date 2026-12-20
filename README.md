@@ -62,6 +62,9 @@ Le soglie si cambiano nella sezione `impostazioni` di `config.yaml`.
 - **Google Voli**: tramite la libreria open source `fast-flights`. Copre tutte le
   compagnie (easyJet, Wizz, Volotea, ITA...). Per le date flessibili controlla
   15 combinazioni a ogni giro, a rotazione, e le copre tutte in qualche ora.
+  **Ora è spenta** (`fonti: [ryanair]` in `config.yaml`): dal 20/12/2026 Google non dà i
+  prezzi ai server di GitHub, nemmeno con un browser automatico. Per riaccenderla scrivi
+  `fonti: [ryanair, google]`.
 
 Sono fonti gratuite ma non ufficiali: possono smettere di funzionare se i siti
 cambiano qualcosa. I prezzi sono del solo volo, a persona, senza bagaglio grande:
