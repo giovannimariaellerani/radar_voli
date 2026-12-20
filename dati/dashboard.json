@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-20T19:45:56Z",
+ "aggiornato": "2026-12-20T21:00:29Z",
  "fonti": {
   "google": {
    "attiva": false,
@@ -14,18 +14,18 @@
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Ryanair",
-   "ultimo_controllo": "2026-12-20T19:45:56Z",
+   "ultimo_controllo": "2026-12-20T21:00:29Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-20T19:45:56Z"
+   "ultimo_ok": "2026-12-20T21:00:29Z"
   },
   "wizzair": {
    "attiva": true,
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Wizz Air",
-   "ultimo_controllo": "2026-12-20T19:45:56Z",
+   "ultimo_controllo": "2026-12-20T21:00:29Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-20T19:45:56Z"
+   "ultimo_ok": "2026-12-20T21:00:29Z"
   }
  },
  "impostazioni": {
@@ -65,7 +65,7 @@
    "id": "barcellona-ponte-del-1-maggio-de6e20",
    "media": 84.98,
    "minimo": 84.98,
-   "n": 8,
+   "n": 9,
    "nome": "Barcellona ponte del 1° maggio",
    "offerte": [
     {
@@ -122,9 +122,9 @@
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza 1 mar – 31 mag 2027 · 2–3 notti · gio, ven, sab · 2 persone · solo diretti",
    "id": "barcellona-un-weekend-b0254e",
-   "media": 57.85,
+   "media": 56.56,
    "minimo": 46.28,
-   "n": 8,
+   "n": 9,
    "nome": "Barcellona un weekend",
    "offerte": [
     {
@@ -307,9 +307,9 @@
    "copertura_google": null,
    "descrizione": "TSF, VCE → ovunque · partenza 1 mag – 31 lug 2027 · 2–7 notti · 1 persona · solo diretti",
    "id": "ovunque-sotto-70-euro-maggio-luglio-8411bb",
-   "media": 41.98,
+   "media": 40.65,
    "minimo": 29.98,
-   "n": 8,
+   "n": 9,
    "nome": "Ovunque sotto 70 euro maggio-luglio",
    "offerte": [
     {
@@ -382,17 +382,17 @@
      "destinazione": "PMO",
      "destinazione_nome": "Palermo (Sicilia)\r\n",
      "fonte": "wizzair",
-     "giudizio": "Ottimo prezzo",
+     "giudizio": "Sotto la media",
      "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/PMO/2027-05-04/2027-05-06/1/0/0/null",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDQoAGoFEgNWQ0VyBRIDUE1PGhwSCjIwMjctMDUtMDYoAGoFEgNQTU9yBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
-     "media_tratta": 55.41,
+     "media_tratta": 52.48,
      "nuova": true,
      "origine": "VCE",
      "paese": "it",
      "prezzo": 42.98,
      "ritorno": "2027-05-06",
      "scali": 0,
-     "sconto": 22.4,
+     "sconto": 18.1,
      "valuta": "EUR",
      "voli": ""
     },
@@ -553,14 +553,14 @@
      "giudizio": "Ottimo prezzo",
      "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/VLC/2027-05-05/2027-05-12/1/0/0/null",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNWQ0VyBRIDVkxDGhwSCjIwMjctMDUtMTIoAGoFEgNWTENyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
-     "media_tratta": 64.81,
+     "media_tratta": 66.23,
      "nuova": true,
      "origine": "VCE",
      "paese": "es",
      "prezzo": 49.98,
      "ritorno": "2027-05-12T12:45",
      "scali": 0,
-     "sconto": 22.9,
+     "sconto": 24.5,
      "valuta": "EUR",
      "voli": ""
     },
