@@ -2,15 +2,16 @@
 
 Dec 20, 2026 · @Giovanni
 
+Ultimo aggiornamento: 2026-12-20
+
 ## Stato
 
 - **Obiettivo**: bot personale che controlla ogni ora i prezzi dei voli da VCE e TSF, salva lo storico e avvisa su Telegram solo per gli affari. Ispirato al reel “Radar Voli” di @casti.creates ([post](https://www.instagram.com/p/DhIprsgPI7m)).
-- **Prossimo passo**: nel repo `giovannimariaellerani/radar_voli` Giovanni (1) carica `radar_voli.py` e index.html della versione con i miglioramenti AIR, (2) sostituisce il contenuto di `.github/workflows/radar.yml` con la nuova Appendice della [guida](https://claude.ai/artifact/HThrCbAxs8zkqhTNnGyY9W), (3) in `config.yaml` riporta `fonti: [ryanair, google]` togliendo `skyscanner`, (4) lancia la prova e riporta le righe “richieste riuscite / fallite”.
+- **Prossimo passo**: leggere l’esito del primo giro di prova lanciato da Claude Code dopo l’allineamento del repo (righe “richieste riuscite / fallite” di Ryanair e Google Voli, messaggio Telegram, pagina dello storico).
 - **Domande aperte**:
-  - Ryanair e Google Voli rispondono dai server di GitHub? Non ancora verificato.
-  - Segreti Telegram e GitHub Pages (Source: GitHub Actions) già configurati? Non confermato.
+  - Ryanair e Google Voli rispondono dai server di GitHub? Prova lanciata il 2026-12-20, esito da registrare.
+  - Con 2 passeggeri Ryanair dà il prezzo a persona o il totale? Da confrontare con Google Voli nella ricerca “Barcellona un weekend”.
   - Riepilogo giornaliero anche come chat Claude (attività programmata)? Rimandato.
-  - Pulizia facoltativa dei file vecchi nella radice del repo (`__init__.py`, `__main__.py`, `alerts.py`, `config.py`, `google.py`, `model.py`, `radar.py`, `ryanair.py`, `store.py`, `telegram.py`, `util.py`, `radar.yml`).
 
 ## Vincoli
 
@@ -33,7 +34,7 @@ Dec 20, 2026 · @Giovanni
 - &#91;2026-12-20\] Budget espresso a persona, andata e ritorno.
 - &#91;2026-12-20\] Repository pubblico: minuti di Actions illimitati e GitHub Pages gratis.
 - &#91;2026-12-20\] Pagina dello storico pubblicata con deploy via Actions (Settings → Pages → Source: GitHub Actions).
-- &#91;2026-12-20\] Se una ricerca cambia nome, date, mete, partenze o notti, il suo storico riparte da zero; il budget no.
+- &#91;2026-12-20\] superata il 2026-12-20: lo storico di una ricerca riparte da zero solo se cambia il nome; date, mete, partenze, notti e budget si possono cambiare conservandolo (prima: se una ricerca cambia nome, date, mete, partenze o notti, il suo storico riparte da zero; il budget no).
 
 * &#91;2026-12-20\] Struttura a file unico: tutto il codice in `radar_voli.py` alla radice, pagina in `index.html` alla radice, dati in `dati/`; il workflow avvia `python -I radar_voli.py` e assembla la pagina in `_site/`. Motivo: dal sito di GitHub Giovanni non riesce a caricare cartelle (prima: pacchetto `radar/` + `docs/`).
 
@@ -42,6 +43,10 @@ Dec 20, 2026 · @Giovanni
 * &#91;2026-12-20\] Dal progetto “Radar Voli · AIR, Tool N° 001” (app locale Windows di un conoscente, solo Ryanair) Giovanni ha scelto di adottare: destinazione per paese (`arrivalCountryCode`, verificato dal vivo); media della tratta con giudizio; finestre Ryanair di 14 giorni; avviso “Prezzo sceso (era X €)” per singolo volo; nuovi tentativi su errore; ordinamento e offerte nuove nella pagina. Scartati: orizzonte mobile, @userinfobot nella guida.
 * &#91;2026-12-20\] Nuova logica avvisi: un volo è “interessante” se ≤ budget oppure ≥ `sotto_media_percento` sotto la media della sua tratta; ogni volo (o meta, per ovunque/paesi) si segnala una volta e poi solo con calo ≥ 10% (minimo 1 €, 2 € per meta); ricordo 14 giorni; ≤ 3 voli = messaggi singoli, di più = un elenco con i 5 più convenienti. Il vecchio avviso “sotto la media della ricerca” è sostituito (prima: media del prezzo migliore della ricerca).
 * &#91;2026-12-20\] Freno: se le prime 3 richieste di una fonte in un giro falliscono tutte, le altre si saltano (un giro senza rete passa da oltre 5 minuti a 40 secondi).
+
+* &#91;2026-12-20\] Claude Code ha allineato il repo `giovannimariaellerani/radar_voli` (conferma di Giovanni prima del push): struttura a file unico caricata, tolti i 12 vecchi file della radice, `skyscanner` tolto dalle fonti.
+* &#91;2026-12-20\] Ricerche facili da modificare (scelte da Giovanni): (1) l’id di una ricerca dipende solo dal nome, quindi cambiando date, mete, partenze o notti lo storico resta e si azzerano solo le offerte salvate con i vecchi parametri; (2) una ricerca scritta male viene saltata e spiegata su Telegram (una volta, poi ogni 24 h), nel riepilogo e in cima alla pagina; un’impostazione sbagliata torna al valore predefinito; il radar si ferma solo se il file non si legge o non resta nessuna ricerca valida; (3) pulsante “✏️ Modifica ricerche” in cima alla pagina dello storico; (4) promemoria di tutti i campi in cima a `config.yaml`. Motivo: Giovanni vuole poter cambiare le ricerche in corso d’opera senza difficoltà.
+* &#91;2026-12-20\] Ricerca “Ovunque sotto 50 euro in primavera” rinominata “Ovunque sotto 70 euro maggio-luglio” (budget e date invariati) — il nome non corrispondeva a budget e date; lo storico era vuoto.
 
 ## Dati esatti
 
@@ -71,6 +76,14 @@ Dec 20, 2026 · @Giovanni
 * Paesi accettati in `destinazione`: nomi italiani (Spagna, Portogallo, Grecia, Regno Unito, Italia…) → codici ISO; Google Voli non cerca per paese.
 * Con il `config.yaml` di Giovanni (senza skyscanner): 30 richieste Ryanair per giro. La pagina pubblica solo `dashboard.json` e `storico.csv`.
 * Prove offline: 21 test superati.
+
+* &#91;2026-12-20\] `requirements.txt`: aggiunto `typing_extensions` — `fast-flights` 3.1.0 lo importa (`querying.py`) senza dichiararlo; senza, ogni richiesta a Google Voli fallisce con `ModuleNotFoundError` e i link Google ripiegano sulla ricerca testuale.
+* &#91;2026-12-20\] Date in `config.yaml` lette come testo: prima una data impossibile (es. `2027-02-30`) faceva crashare il radar senza messaggio.
+* &#91;2026-12-20\] ID ricerca = `id_ricerca(nome)` = slug del nome + impronta del nome (maiuscole e spazi doppi non contano). La `firma` (impronta di partenze, destinazioni, paesi, date, notti, giorni, passeggeri, solo\_diretti) sta in `stato.json` → `firme`.
+* &#91;2026-12-20\] Segreti `TELEGRAM_TOKEN` e `TELEGRAM_CHAT_ID` presenti (mascherati `***` nel registro del giro dell’11:40 UTC); GitHub Pages attivo (`has_pages: true`). Workflow “Radar Voli” id 461288851. Fino all’allineamento ogni giro falliva con `ImportError: attempted relative import with no known parent package` (`python -m radar`).
+* &#91;2026-12-20\] Ricerche attuali: “Barcellona ponte del 1° maggio”, “Barcellona un weekend”, “Ovunque sotto 70 euro maggio-luglio”.
+* &#91;2026-12-20\] Prove offline: 25 test superati, anche con Python 3.12 e librerie installate da zero.
+* &#91;2026-12-20\] Prova da riga di comando (solo API REST di `gh`): `gh api -X POST repos/giovannimariaellerani/radar_voli/actions/workflows/radar.yml/dispatches -f ref=main -f 'inputs[modalita]=prova'`.
 
 ## Provato e scartato
 

@@ -108,6 +108,12 @@ def impronta(oggetto) -> str:
     return hashlib.sha1(dati).hexdigest()[:6]
 
 
+def id_ricerca(nome: str) -> str:
+    """L'id dipende solo dal nome (maiuscole e spazi doppi non contano):
+    cambiando date, mete o notti lo storico resta; cambiando nome riparte."""
+    return f"{slug(nome)}-{impronta(' '.join(nome.lower().split()))}"
+
+
 def esc(testo) -> str:
     """Escape per i messaggi Telegram in HTML."""
     return html.escape(str(testo), quote=True)
@@ -246,6 +252,9 @@ class Ricerca:
     escludi: set[str] = field(default_factory=set)
     attiva: bool = True
     paesi: list[str] = field(default_factory=list)   # codici ISO, es. ["es", "pt"]
+    # Impronta di partenze, mete, date, notti...: se cambia, le offerte salvate
+    # della ricerca si azzerano (lo storico invece resta, perché l'id dipende dal nome).
+    firma: str = ""
 
     @property
     def tipo(self) -> str:
@@ -382,11 +391,13 @@ def _ricerca(grezza: dict, indice: int, errori: list[str]) -> Ricerca | None:
             else:
                 n = (ritorno - andata).days
                 notti = (n, n)
+    elif grezza.get("andata") is not None:
+        pass   # data di andata scritta male: l'errore è già spiegato sopra
     else:
-        if not (dal and al):
+        if grezza.get("andata_dal") is None or grezza.get("andata_al") is None:
             errori.append(f"«{nome}»: indica «andata» (data precisa) oppure "
                           "«andata_dal» e «andata_al» (finestra di date).")
-        elif al < dal:
+        elif dal and al and al < dal:
             errori.append(f"«{nome}»: «andata_al» viene prima di «andata_dal».")
         notti_grezze = grezza.get("notti")
         if notti_grezze is not None:
@@ -432,7 +443,8 @@ def _ricerca(grezza: dict, indice: int, errori: list[str]) -> Ricerca | None:
     if paesi:
         parametri.append(paesi)
     return Ricerca(
-        id=f"{slug(nome)}-{impronta(parametri)}",
+        id=id_ricerca(nome),
+        firma=impronta(parametri),
         nome=nome,
         partenze=partenze,
         destinazioni=destinazioni,
@@ -450,55 +462,109 @@ def _ricerca(grezza: dict, indice: int, errori: list[str]) -> Ricerca | None:
     )
 
 
-def carica_config(percorso: str | Path = "config.yaml") -> tuple[Impostazioni, list[Ricerca]]:
+def _impostazioni(grezze, problemi: list[str]) -> Impostazioni:
+    """Legge «impostazioni:». Un valore sbagliato non ferma il radar:
+    si usa quello predefinito e lo si segnala in `problemi`."""
+    imp = Impostazioni()
+    if grezze is None:
+        return imp
+    if not isinstance(grezze, dict):
+        problemi.append("«impostazioni:» non è scritta bene: uso i valori predefiniti.")
+        return imp
+    predefinite = Impostazioni()
+    limiti = {"ora_riepilogo": (0, 23), "sotto_media_percento": (1, 90),
+              "controlli_minimi": (1, 10000), "giorni_media": (1, 365),
+              "google_max_per_controllo": (0, 60)}
+    for campo, tipo in (("ora_riepilogo", int), ("sotto_media_percento", float),
+                        ("controlli_minimi", int), ("giorni_media", int),
+                        ("google_max_per_controllo", int)):
+        if campo not in grezze:
+            continue
+        basso, alto = limiti[campo]
+        try:
+            valore = tipo(grezze[campo])
+            if not basso <= valore <= alto:
+                raise ValueError
+            setattr(imp, campo, valore)
+        except (TypeError, ValueError):
+            problemi.append(f"Impostazioni: «{campo}» deve essere un numero da {basso} a {alto}: "
+                            f"uso {getattr(predefinite, campo)}.")
+    if "fonti" in grezze:
+        elenco = grezze["fonti"] if isinstance(grezze["fonti"], list) else [grezze["fonti"]]
+        fonti = [str(f).strip().lower() for f in elenco if f is not None]
+        sconosciute = [f for f in fonti if f not in FONTI_NOTE]
+        valide = tuple(dict.fromkeys(f for f in fonti if f in FONTI_NOTE))
+        if sconosciute:
+            problemi.append(f"Impostazioni: le fonti {', '.join(sconosciute)} non esistono "
+                            f"(quelle disponibili sono {', '.join(FONTI_NOTE)}): le ignoro.")
+        if not valide:
+            problemi.append("Impostazioni: nessuna fonte valida in «fonti»: uso "
+                            f"{', '.join(FONTI_NOTE)}.")
+            valide = FONTI_NOTE
+        imp.fonti = valide
+    return imp
+
+
+class _LettoreConfig(yaml.SafeLoader):
+    """Come SafeLoader, ma le date restano testo: una data impossibile
+    (es. 2027-02-30) diventa un errore spiegato invece di un crash."""
+
+
+_LettoreConfig.add_constructor("tag:yaml.org,2002:timestamp",
+                               lambda lettore, nodo: lettore.construct_scalar(nodo))
+
+
+def carica_config(percorso: str | Path = "config.yaml",
+                  problemi: list[str] | None = None) -> tuple[Impostazioni, list[Ricerca]]:
+    """Legge config.yaml.
+
+    Con `problemi` (una lista) il radar è tollerante: una ricerca scritta male
+    viene saltata, un'impostazione sbagliata torna al valore predefinito, e le
+    spiegazioni finiscono nella lista. Si ferma (ConfigError) solo se il file non
+    si legge o non resta nessuna ricerca valida. Senza `problemi`, ogni errore
+    è un ConfigError.
+    """
     percorso = Path(percorso)
     if not percorso.exists():
         raise ConfigError(f"Non trovo il file {percorso.name}.")
     try:
-        dati = yaml.safe_load(percorso.read_text(encoding="utf-8")) or {}
+        dati = yaml.load(percorso.read_text(encoding="utf-8"), Loader=_LettoreConfig) or {}
     except yaml.YAMLError as e:
         riga = getattr(getattr(e, "problem_mark", None), "line", None)
         dove = f" (vicino alla riga {riga + 1})" if riga is not None else ""
         raise ConfigError(f"config.yaml non si legge{dove}: controlla rientri e due punti. "
                           f"Dettaglio: {getattr(e, 'problem', e)}") from None
+    if not isinstance(dati, dict):
+        raise ConfigError("config.yaml deve avere le sezioni «impostazioni:» e «ricerche:» "
+                          "scritte all'inizio della riga, senza spazi davanti.")
 
-    errori: list[str] = []
-    imp_grezze = dati.get("impostazioni") or {}
-    imp = Impostazioni()
-    for campo, tipo in (("ora_riepilogo", int), ("sotto_media_percento", float),
-                        ("controlli_minimi", int), ("giorni_media", int),
-                        ("google_max_per_controllo", int)):
-        if campo in imp_grezze:
-            try:
-                setattr(imp, campo, tipo(imp_grezze[campo]))
-            except (TypeError, ValueError):
-                errori.append(f"Impostazioni: «{campo}» deve essere un numero.")
-    if not 0 <= imp.ora_riepilogo <= 23:
-        errori.append("Impostazioni: «ora_riepilogo» va da 0 a 23.")
-    if "fonti" in imp_grezze:
-        fonti = [str(f).strip().lower() for f in (imp_grezze["fonti"] or [])]
-        sconosciute = [f for f in fonti if f not in FONTI_NOTE]
-        if sconosciute:
-            errori.append(f"Impostazioni: fonti sconosciute {sconosciute}. "
-                          f"Quelle disponibili sono {list(FONTI_NOTE)}.")
-        imp.fonti = tuple(f for f in fonti if f in FONTI_NOTE)
+    trovati: list[str] = []
+    imp = _impostazioni(dati.get("impostazioni"), trovati)
 
-    ricerche = []
-    for i, grezza in enumerate(dati.get("ricerche") or [], start=1):
-        r = _ricerca(grezza, i, errori)
+    grezze = dati.get("ricerche")
+    if not grezze:
+        raise ConfigError("\n".join(f"• {e}" for e in
+                                    [*trovati, "Non c'è nessuna ricerca sotto «ricerche:»."]))
+    if not isinstance(grezze, list):
+        raise ConfigError("Sotto «ricerche:» ogni ricerca deve iniziare con «- nome:».")
+
+    ricerche: list[Ricerca] = []
+    for i, grezza in enumerate(grezze, start=1):
+        errori_ricerca: list[str] = []
+        r = _ricerca(grezza, i, errori_ricerca)
+        if r and any(r.id == altra.id for altra in ricerche):
+            errori_ricerca.append(f"«{r.nome}»: c'è già un'altra ricerca con questo nome. "
+                                  "Dai a ognuna un nome diverso.")
+            r = None
         if r:
             ricerche.append(r)
-    if not dati.get("ricerche"):
-        errori.append("Non c'è nessuna ricerca sotto «ricerche:».")
+        else:
+            trovati.extend(errori_ricerca)
 
-    nomi = [r.nome for r in ricerche]
-    doppi = sorted({n for n in nomi if nomi.count(n) > 1})
-    if doppi:
-        errori.append(f"Ci sono ricerche con lo stesso nome: {', '.join(doppi)}. "
-                      "Dai a ognuna un nome diverso.")
-
-    if errori:
-        raise ConfigError("\n".join(f"• {e}" for e in errori))
+    if not ricerche or (trovati and problemi is None):
+        raise ConfigError("\n".join(f"• {e}" for e in trovati))
+    if problemi is not None:
+        problemi.extend(trovati)
     return imp, ricerche
 
 
@@ -740,6 +806,23 @@ class Archivio:
         fatti = sum(1 for k in chiavi if k in visti and da_iso(visti[k]) >= limite)
         return fatti, len(chiavi)
 
+    # ---------- ricerche modificate nel config ----------
+    def allinea_firme(self, ricerche: list) -> list:
+        """Se date, mete, partenze o notti di una ricerca sono cambiate, toglie le
+        offerte salvate con i vecchi parametri. Storico e avvisi restano.
+        Restituisce le ricerche modificate."""
+        firme = self.stato.setdefault("firme", {})
+        cambiate = []
+        for r in ricerche:
+            vecchia = firme.get(r.id)
+            if vecchia is not None and vecchia != r.firma:
+                self.cache.pop(r.id, None)
+                self.stato.get("google_visti", {}).pop(r.id, None)
+                self.stato.get("cursori_google", {}).pop(r.id, None)
+                cambiate.append(r)
+            firme[r.id] = r.firma
+        return cambiate
+
     # ---------- pulizia e salvataggio ----------
     def pulisci(self, ids_validi: set[str], ora: datetime) -> None:
         for rid in list(self.cache):
@@ -749,7 +832,7 @@ class Archivio:
             for k in [k for k, v in self.cache[rid].items()
                       if ora - da_iso(v["ts"]) > timedelta(days=3)]:
                 del self.cache[rid][k]
-        for sezione in ("google_visti", "cursori_google", "avvisi"):
+        for sezione in ("google_visti", "cursori_google", "avvisi", "firme"):
             blocco = self.stato.get(sezione, {})
             for rid in [r for r in blocco if r not in ids_validi]:
                 del blocco[rid]
@@ -1348,6 +1431,12 @@ def testo_errore_config(errore: str) -> str:
             f"{esc(errore)}\n\nFinché non lo correggi il radar resta fermo.")
 
 
+def testo_problemi_config(problemi: str) -> str:
+    return ("⚠️ <b>Radar Voli: in config.yaml c'è qualcosa da correggere</b>\n\n"
+            f"{esc(problemi)}\n\nIntanto il radar continua con il resto: "
+            "le ricerche scritte male vengono saltate finché non le correggi.")
+
+
 def testo_prova(ora_riepilogo: int, n_ricerche: int) -> str:
     return ("✅ <b>Radar Voli è collegato!</b>\n"
             f"Sto seguendo {n_ricerche} {'ricerca' if n_ricerche == 1 else 'ricerche'}: "
@@ -1453,6 +1542,14 @@ def url_pagina() -> str | None:
     return f"https://{proprietario.lower()}.github.io/{nome}/"
 
 
+def _da_ripetere(precedente: dict | None, testo: str, ora: datetime) -> bool:
+    """Un avviso sul config si manda se è nuovo, o di nuovo dopo 24 ore se resta."""
+    if not precedente:
+        return True
+    return (precedente.get("impronta") != impronta(testo)
+            or ora - da_iso(precedente["ts"]) > timedelta(hours=24))
+
+
 def pianifica_google(ricerche: list[Ricerca], fonte, stato: dict, massimo: int,
                      oggi: date) -> list:
     """Sceglie quali combinazioni chiedere a Google in questo giro.
@@ -1496,27 +1593,45 @@ def esegui(radice: Path, ora: datetime, modalita: str = "normale", fonti: dict |
     pagina = os.environ.get("RADAR_URL_PAGINA") or url_pagina()
 
     # ---------- configurazione ----------
+    problemi_config: list[str] = []
     try:
-        imp, ricerche = carica_config(radice / "config.yaml")
+        imp, ricerche = carica_config(radice / "config.yaml", problemi_config)
     except ConfigError as e:
         errore = str(e)
         print("Errore in config.yaml:\n" + errore)
-        precedente = stato.get("errore_config") or {}
-        if (precedente.get("impronta") != impronta(errore)
-                or ora - da_iso(precedente["ts"]) > timedelta(hours=24)):
+        if _da_ripetere(stato.get("errore_config"), errore, ora):
             tg.invia(testo_errore_config(errore))
             stato["errore_config"] = {"impronta": impronta(errore), "ts": iso(ora)}
-        archivio.salva()
+        # la pagina mostra l'errore sopra gli ultimi dati salvati
+        dashboard = _leggi_json(archivio.p_dashboard) or {
+            "aggiornato": iso(ora), "repo": os.environ.get("GITHUB_REPOSITORY", ""),
+            "fonti": {}, "ricerche": []}
+        dashboard["errore_config"] = errore
+        archivio.salva(dashboard)
         return 1
     messaggi: list[str] = []
-    if stato.pop("errore_config", None):
-        messaggi.append("✅ config.yaml è di nuovo corretto: il radar è ripartito.")
+    problemi_prima = copy.deepcopy(stato.get("problemi_config"))
+    era_fermo = stato.pop("errore_config", None) is not None
+    if era_fermo:
+        messaggi.append("✅ Il radar è ripartito." if problemi_config
+                        else "✅ config.yaml è di nuovo corretto: il radar è ripartito.")
+    if problemi_config:
+        testo = "\n".join(f"• {p}" for p in problemi_config)
+        print("Problemi in config.yaml (il radar continua):\n" + testo)
+        if era_fermo or _da_ripetere(stato.get("problemi_config"), testo, ora):
+            messaggi.append(testo_problemi_config(testo))
+            stato["problemi_config"] = {"impronta": impronta(testo), "ts": iso(ora)}
+    elif stato.pop("problemi_config", None) and not era_fermo:
+        messaggi.append("✅ config.yaml è di nuovo tutto corretto.")
 
     oggi = ora.astimezone(ROMA).date()
     if fonti is None:
         fonti = {n: CLASSI_FONTI[n]() for n in imp.fonti}
     attive = [r for r in ricerche if r.attiva and r.andata_al >= oggi]
     archivio.pulisci({r.id for r in ricerche}, ora)
+    for r in archivio.allinea_firme(ricerche):
+        print(f"  «{r.nome}» è stata modificata: tolte le offerte salvate con i vecchi "
+              "parametri, lo storico resta.")
     archivio.pulisci_tratte(ora, imp.giorni_media)
     print(f"Radar Voli · {ora.astimezone(ROMA):%d/%m/%Y %H:%M} · "
           f"{len(attive)} ricerche attive · fonti: {', '.join(fonti) or 'nessuna'}")
@@ -1587,6 +1702,11 @@ def esegui(radice: Path, ora: datetime, modalita: str = "normale", fonti: dict |
                 s["avvisato"] = True
         if s.get("errori_consecutivi", 0) >= SOGLIA_GUASTO:
             problemi.append(f"⚠️ {etichetta} non risponde da {s['errori_consecutivi']} controlli.")
+    if problemi_config:
+        n = len(problemi_config)
+        quante = "c'è 1 cosa" if n == 1 else f"ci sono {n} cose"
+        problemi.append(f"⚠️ In config.yaml {quante} da correggere: "
+                        "le ricerche scritte male vengono saltate.")
 
     # ---------- avvisi e storico ----------
     avvisi_prima = copy.deepcopy(stato.get("avvisi", {}))
@@ -1650,6 +1770,11 @@ def esegui(radice: Path, ora: datetime, modalita: str = "normale", fonti: dict |
     else:
         # Telegram non ha accettato: riproviamo al prossimo giro.
         stato["avvisi"] = avvisi_prima
+        if problemi_config and problemi_prima != stato.get("problemi_config"):
+            if problemi_prima is None:
+                stato.pop("problemi_config", None)
+            else:
+                stato["problemi_config"] = problemi_prima
     print(f"  Messaggi inviati: {len(messaggi)}" + ("" if riusciti else " (con errori)"))
 
     dashboard = {
@@ -1661,6 +1786,7 @@ def esegui(radice: Path, ora: datetime, modalita: str = "normale", fonti: dict |
         "fonti": {n: {"etichetta": ETICHETTE_FONTI.get(n, n), "attiva": n in fonti,
                       **salute.get(n, {})} for n in CLASSI_FONTI},
         "ricerche": schede,
+        "problemi_config": problemi_config,   # righe di config.yaml ignorate (vedi index.html)
     }
     archivio.salva(dashboard)
     return 0

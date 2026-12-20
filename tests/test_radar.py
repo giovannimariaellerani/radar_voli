@@ -20,7 +20,7 @@ sys.path.insert(0, str(PROGETTO))
 
 from radar_voli import (Archivio, ConfigError, GoogleVoli, Offerta, Ryanair,  # noqa: E402
                         Telegram, _dividi, _interpreta_risposta, carica_config, esegui,
-                        giudizio, pianifica_google, statistiche)
+                        giudizio, id_ricerca, pianifica_google, statistiche)
 
 OGGI = date(2026, 12, 20)
 
@@ -504,3 +504,125 @@ def test_offerte_nuove_e_giudizio_in_pagina(cartella):
     assert all(o["nuova"] for o in primo["ricerche"][2]["offerte"])
     assert not any(o["nuova"] for o in dopo["ricerche"][2]["offerte"])
     assert all(o["giudizio"] for o in dopo["ricerche"][2]["offerte"])   # media disponibile
+
+
+# ---------------- ricerche facili da modificare ----------------
+CONFIG_DUE = """
+impostazioni:
+  fonti: [ryanair]
+ricerche:
+  - nome: Londra
+    partenze: [VCE]
+    destinazione: STN
+    andata_dal: {dal}
+    andata_al: 2027-03-31
+    notti: [2, 3]
+    budget: 50
+{altra}"""
+
+RICERCA_ROTTA = """  - nome: Rotta
+    partenze: [VCE]
+    destinazione: BCN
+    andata: 2027-13-45
+    budget: 50
+"""
+
+
+def test_storico_resta_se_cambi_date(cartella):
+    cfg = cartella / "config.yaml"
+    cfg.write_text(CONFIG_DUE.format(dal="2027-03-01", altra=""), encoding="utf-8")
+    _, [prima] = carica_config(cfg)
+    fonti = {"ryanair": RyanairFinta({"h": 0})}
+    tg = Telegram(None, None, invio=lambda m: None)
+    t0 = datetime(2026, 12, 20, 10, 17, tzinfo=timezone.utc)
+    esegui(cartella, t0, fonti=fonti, telegram=tg, attesa=False)
+    cache = json.loads((cartella / "dati" / "cache.json").read_text())
+    assert any("2027-03-0" in k for k in cache[prima.id])
+
+    # cambio la finestra di partenza: stesso id, stesso storico, offerte vecchie tolte
+    cfg.write_text(CONFIG_DUE.format(dal="2027-03-15", altra=""), encoding="utf-8")
+    _, [dopo] = carica_config(cfg)
+    assert dopo.id == prima.id and dopo.firma != prima.firma
+    arc = Archivio(cartella / "dati")
+    assert [r.nome for r in arc.allinea_firme([dopo])] == ["Londra"]
+    assert prima.id not in arc.cache
+    esegui(cartella, t0 + timedelta(hours=1), fonti=fonti, telegram=tg, attesa=False)
+    dash = json.loads((cartella / "dati" / "dashboard.json").read_text())
+    assert dash["ricerche"][0]["n"] == 2
+    assert all(o["andata"] >= "2027-03-15" for o in dash["ricerche"][0]["offerte"])
+
+    # cambiando il nome (maiuscole e spazi a parte) lo storico riparte
+    assert id_ricerca("Londra") == id_ricerca("  londra ") != id_ricerca("Londra marzo")
+
+
+def test_ricerca_sbagliata_salta_solo_quella(cartella):
+    cfg = cartella / "config.yaml"
+    cfg.write_text(CONFIG_DUE.format(dal="2027-03-01", altra=RICERCA_ROTTA), encoding="utf-8")
+    with pytest.raises(ConfigError):
+        carica_config(cfg)            # senza lista dei problemi resta severo
+    problemi = []
+    _, ricerche = carica_config(cfg, problemi)
+    assert [r.nome for r in ricerche] == ["Londra"] and "Rotta" in problemi[0]
+
+    ricevuti = []
+    tg = Telegram(None, None, invio=ricevuti.append)
+    fonti = {"ryanair": RyanairFinta({"h": 0})}
+    t0 = datetime(2026, 12, 20, 10, 17, tzinfo=timezone.utc)
+    assert esegui(cartella, t0, fonti=fonti, telegram=tg, attesa=False) == 0
+    avvisi = [m for m in ricevuti if "qualcosa da correggere" in m]
+    assert len(avvisi) == 1 and "Rotta" in avvisi[0]
+    assert any("Londra" in m for m in ricevuti if m not in avvisi)   # le altre continuano
+    dash = json.loads((cartella / "dati" / "dashboard.json").read_text())
+    assert "Rotta" in dash["problemi_config"][0]
+
+    ricevuti.clear()
+    esegui(cartella, t0 + timedelta(hours=1), fonti=fonti, telegram=tg, attesa=False)
+    assert not any("qualcosa da correggere" in m for m in ricevuti)   # non lo ripete
+    esegui(cartella, t0 + timedelta(hours=25), fonti=fonti, telegram=tg, attesa=False)
+    assert any("qualcosa da correggere" in m for m in ricevuti)       # dopo 24 ore sì
+
+    ricevuti.clear()
+    cfg.write_text(CONFIG_DUE.format(dal="2027-03-01", altra=""), encoding="utf-8")
+    esegui(cartella, t0 + timedelta(hours=26), fonti=fonti, telegram=tg, attesa=False)
+    assert any("di nuovo tutto corretto" in m for m in ricevuti)
+    dash = json.loads((cartella / "dati" / "dashboard.json").read_text())
+    assert dash["problemi_config"] == []
+
+
+def test_impostazioni_sbagliate_usano_i_predefiniti(tmp_path):
+    (tmp_path / "config.yaml").write_text("""
+impostazioni:
+  ora_riepilogo: 31
+  giorni_media: tanti
+  fonti: [ryanair, gogle]
+ricerche:
+  - nome: A
+    partenze: [VCE]
+    destinazione: BCN
+    andata: 2027-04-30
+    budget: 50
+  - nome: a
+    partenze: [TSF]
+    destinazione: BCN
+    andata: 2027-04-30
+    budget: 50
+""", encoding="utf-8")
+    problemi = []
+    imp, ricerche = carica_config(tmp_path / "config.yaml", problemi)
+    assert imp.ora_riepilogo == 8 and imp.giorni_media == 30 and imp.fonti == ("ryanair",)
+    assert len(ricerche) == 1                       # «a» ha lo stesso nome di «A»
+    testo = "\n".join(problemi)
+    assert "ora_riepilogo" in testo and "giorni_media" in testo and "gogle" in testo
+    assert "stesso nome" not in testo and "c'è già un'altra ricerca" in testo
+
+
+def test_config_senza_sezioni_o_fermo_in_pagina(cartella):
+    (cartella / "config.yaml").write_text("- nome: X\n", encoding="utf-8")
+    with pytest.raises(ConfigError) as e:
+        carica_config(cartella / "config.yaml", [])
+    assert "ricerche:" in str(e.value)
+    ora = datetime(2026, 12, 20, 10, 17, tzinfo=timezone.utc)
+    assert esegui(cartella, ora, fonti={}, telegram=Telegram(None, None, invio=lambda m: None),
+                  attesa=False) == 1
+    dash = json.loads((cartella / "dati" / "dashboard.json").read_text())
+    assert "ricerche:" in dash["errore_config"] and dash["ricerche"] == []

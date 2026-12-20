@@ -85,7 +85,7 @@ Da qui in poi il radar parte da solo ogni ora, al minuto 17. Nelle ore di traffi
 
 Il file `config.yaml` contiene tre ricerche di esempio, una per tipo: sostituiscile con i viaggi che ti interessano davvero. Si modifica anche dal telefono.
 
-1. Nel progetto apri `config.yaml` e premi la matita in alto a destra.
+1. Nel progetto apri `config.yaml` (oppure premi **✏️ Modifica ricerche** nella pagina dello storico) e premi la matita in alto a destra.
 2. Modifica, aggiungi o cancella ricerche. Ognuna inizia con `- nome:`.
 3. Premi **Commit changes**. Il giro successivo usa i nuovi valori.
 
@@ -104,7 +104,7 @@ Il file `config.yaml` contiene tre ricerche di esempio, una per tipo: sostituisc
 
 Tre regole di scrittura: i rientri si fanno con gli spazi e mai con il tasto Tab; le date si scrivono `2027-03-15`; il budget è in euro, a persona, andata e ritorno.
 
-Se scrivi qualcosa di sbagliato il radar si ferma e su Telegram ti spiega cosa correggere e dove. Se cambi nome, date, mete, partenze o notti di una ricerca, il suo storico riparte da zero; il budget invece puoi cambiarlo quando vuoi.
+Se scrivi male una ricerca, il radar salta solo quella, continua con le altre e su Telegram ti spiega cosa correggere e dove (lo stesso avviso compare in cima alla pagina dello storico). Puoi cambiare date, mete, partenze, notti e budget quando vuoi: lo storico della ricerca resta; riparte da zero solo se cambi il nome. In cima a `config.yaml` c'è un promemoria di tutti i campi, e dalla pagina dello storico ci arrivi con il pulsante **✏️ Modifica ricerche**.
 
 ## Cosa aspettarti
 
@@ -136,7 +136,7 @@ Ogni messaggio ha il link per prenotare e quello a Google Voli con la stessa ric
 | Su Telegram non arriva niente | Controlla i nomi dei segreti (`TELEGRAM_TOKEN`, `TELEGRAM_CHAT_ID`) e di aver premuto **Avvia** nella chat con il bot |
 | Nel registro leggi “invio rifiutato (chat not found)” | Il chat id è sbagliato: ripeti il Passo 1 dal punto 7 |
 | Nel registro leggi “invio rifiutato (Unauthorized)” | Il token è sbagliato o incompleto: ricopialo da BotFather |
-| Un giro è segnato in rosso | Quasi sempre è un errore in `config.yaml`: il messaggio su Telegram dice cosa correggere |
+| Un giro è segnato in rosso | Quasi sempre `config.yaml` non si legge più (rientri o tasto Tab): il messaggio su Telegram dice dove |
 | La pagina dello storico non si apre | Settings → Pages → Source deve essere **GitHub Actions**; poi aspetta il giro successivo |
 | “Ryanair (o Google Voli) non risponde” | Se dura più di un giorno, mandami il messaggio di errore: probabilmente la fonte è cambiata |
 | I controlli si sono fermati da soli | In Actions, se compare il pulsante **Enable workflow**, premilo |

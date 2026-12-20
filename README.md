@@ -7,7 +7,9 @@ Gira gratis su GitHub, anche a computer spento.
 ## Cambiare cosa cerca
 
 Apri `config.yaml` su GitHub, premi la matita ✏️, modifica e salva con **Commit changes**.
-Dal controllo successivo il radar usa i nuovi valori.
+Dal controllo successivo il radar usa i nuovi valori. Dalla pagina dello storico ci arrivi
+con il pulsante **✏️ Modifica ricerche**, anche dal telefono. In cima a `config.yaml` c'è un
+promemoria di tutti i campi.
 
 | Campo | Cosa fa | Esempio |
 |---|---|---|
@@ -24,10 +26,12 @@ Dal controllo successivo il radar usa i nuovi valori.
 | `escludi` | Per `ovunque` e paesi: aeroporti da ignorare | `[CAG, PMO]` |
 | `attiva` | `false` per mettere in pausa | `false` |
 
-Se cambi nome, date, mete, partenze o notti, lo storico di quella ricerca riparte da zero.
-Il budget puoi cambiarlo quando vuoi.
+Puoi cambiare date, mete, partenze, notti e budget quando vuoi: lo storico della ricerca resta.
+Riparte da zero solo se cambi il nome (se trasformi una ricerca in un'altra, dalle un nome nuovo).
 
-Se il file contiene un errore, il radar si ferma e ti scrive su Telegram cosa correggere.
+Se scrivi male una ricerca, il radar salta solo quella, continua con le altre e ti scrive su
+Telegram cosa correggere; lo stesso avviso compare in cima alla pagina dello storico. Si ferma del
+tutto solo se il file non si legge più (di solito un rientro sbagliato o il tasto Tab).
 
 ## Quando ti scrive
 
@@ -78,7 +82,7 @@ messaggio di test e il riepilogo.
 | Sintomo | Cosa controllare |
 |---|---|
 | Nessun messaggio su Telegram | I segreti `TELEGRAM_TOKEN` e `TELEGRAM_CHAT_ID` in Settings → Secrets and variables → Actions; di aver scritto `/start` al bot |
-| Giri segnati in rosso | Apri il giro in Actions: di solito è un errore in `config.yaml`, spiegato anche su Telegram |
+| Giri segnati in rosso | Apri il giro in Actions: di solito `config.yaml` non si legge (rientri, tasto Tab); l'errore è spiegato anche su Telegram e nella pagina |
 | La pagina non si apre | Settings → Pages → Source: **GitHub Actions** |
 | Il radar si è fermato da solo | GitHub sospende i controlli automatici dopo 60 giorni senza attività: in Actions premi **Enable workflow** |
 

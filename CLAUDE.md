@@ -25,10 +25,10 @@ pubblico `giovannimariaellerani/radar_voli`; la pagina con i grafici è su GitHu
 | `config.yaml` | Le ricerche personali di Giovanni e le soglie (lo modifica lui) |
 | `index.html` | Pagina dello storico: legge `data/dashboard.json` e `data/storico.csv` |
 | `.github/workflows/radar.yml` | Giro orario (cron `17 * * * *`), salvataggio dati, pubblicazione pagina |
-| `requirements.txt` | `fast-flights==3.1.0`, `primp==2.0.2`, `PyYAML`, `requests`, `tzdata` |
-| `tests/test_radar.py` | 21 prove offline (nessuna rete), usano `tests/config_esempio.yaml` |
+| `requirements.txt` | `fast-flights==3.1.0`, `primp==2.0.2`, `typing_extensions`, `PyYAML`, `requests`, `tzdata` |
+| `tests/test_radar.py` | 25 prove offline (nessuna rete), usano `tests/config_esempio.yaml` |
 | `dati/` | Scritta solo dal bot su GitHub: `storico.csv`, `tratte.csv`, `stato.json`, `cache.json`, `dashboard.json` |
-| `note/` | Copie della guida di installazione e del registro di progetto al 20/12/2026 |
+| `note/` | Guida di installazione e registro di progetto (`note/registro.md` è il riferimento) |
 
 Perché un solo file: dal sito di GitHub Giovanni non riesce a caricare cartelle, quindi il codice
 sta tutto in `radar_voli.py`. Mantieni questa struttura anche se da qui puoi fare `git push`:
@@ -52,8 +52,14 @@ con i commit orari del bot. Prima di ogni push fai `git pull --rebase`.
 ## Architettura
 
 1. Il workflow parte ogni ora e lancia `python -I radar_voli.py`.
-2. `carica_config` legge `config.yaml`; se c'è un errore il giro si ferma (exit 1) e Telegram riceve
-   la spiegazione una volta sola (poi ogni 24 h finché resta).
+2. `carica_config(percorso, problemi)` legge `config.yaml` in modo tollerante: una ricerca scritta male
+   viene saltata, un'impostazione sbagliata torna al valore predefinito; le spiegazioni vanno su Telegram
+   (una volta, poi ogni 24 h finché restano), nel riepilogo e in `dashboard.json` (`problemi_config`).
+   Il giro si ferma (exit 1) solo se il file non si legge o non resta nessuna ricerca valida: allora
+   Telegram riceve l'errore e `dashboard.json` prende `errore_config`. Le date YAML restano testo
+   (`_LettoreConfig`), così una data impossibile come 2027-02-30 diventa un errore spiegato.
+   Se la `firma` di una ricerca (date, mete, partenze, notti...) cambia, `Archivio.allinea_firme`
+   toglie le sue offerte salvate e la rotazione Google; storico e avvisi restano.
 3. **Ryanair** (`services-api.ryanair.com/farfnd/v4/roundTripFares` e `oneWayFares`): ogni ricerca
    è divisa in blocchi di 14 giorni × partenze × destinazioni. Una chiamata restituisce la tariffa più
    bassa per ogni meta del blocco, ordinate per prezzo (circa 25 al massimo).
@@ -91,11 +97,15 @@ e testi degli avvisi · invio Telegram · giro completo (`esegui`) · avvio (`ma
 
 ## Da non rompere
 
-- **`python -I`** nel workflow: nella radice del repo ci sono vecchi file (tra cui `google.py`) che,
-  senza `-I`, oscurano il pacchetto `google.protobuf` usato da `fast-flights`. Non creare mai moduli
-  nella radice con nomi di pacchetti esistenti (`google`, `telegram`, `yaml`, `requests`…).
-- **ID ricerca** = slug del nome + impronta di partenze, destinazioni, paesi, date, notti, giorni,
-  passeggeri, solo_diretti: cambiarli azzera lo storico di quella ricerca (il budget no).
+- **`python -I`** nel workflow: i vecchi file della radice (tra cui `google.py`, che oscurava il
+  pacchetto `google.protobuf` usato da `fast-flights`) sono stati tolti il 20/12/2026, ma `-I` resta
+  come protezione. Non creare mai moduli nella radice con nomi di pacchetti esistenti (`google`,
+  `telegram`, `yaml`, `requests`…).
+- **`typing_extensions`** in `requirements.txt`: `fast-flights` 3.1.0 lo importa ma non lo dichiara;
+  senza, ogni richiesta a Google Voli fallisce con `ModuleNotFoundError`.
+- **ID ricerca** = `id_ricerca(nome)`: slug del nome + impronta del nome (maiuscole e spazi doppi non
+  contano). Cambiare date, mete, notti, partenze o budget conserva lo storico; cambiare nome lo azzera.
+  Due ricerche con lo stesso id: la seconda viene saltata.
 - Testi Telegram in HTML: passa sempre testo e link da `esc()`. Limite 4096 caratteri (`_dividi`).
 - Se aggiungi campi a `dashboard.json`, aggiorna `index.html`. La pagina usa Chart.js 4.4.1 da cdnjs.
 - `dati/` la scrive solo il bot: non modificarla a mano.
@@ -111,25 +121,20 @@ Amadeus Self-Service (chiuso il 17/07/2026) · Kiwi Tequila (solo su invito) · 
 gratis al mese, troppo poche) · Skyscanner (nessun accesso gratuito) · Travelpayouts (prezzi in cache,
 iscrizione: possibile aggiunta futura per "ovunque").
 
-## Stato al 20/12/2026 e prossimi passi
+## Stato e prossimi passi
 
-Il repo su GitHub **non è ancora allineato** a questa cartella: contiene un vecchio workflow
-(`python -m radar`), il vecchio `index.html`, `fonti` con `skyscanner` e i moduli caricati
-"appiattiti" nella radice. Nessun giro è ancora riuscito.
+Lo stato aggiornato è in `note/registro.md` (sezione Stato). Al 20/12/2026: repo allineato a questa
+struttura (vecchi moduli della radice tolti), segreti `TELEGRAM_TOKEN` e `TELEGRAM_CHAT_ID` presenti
+(mascherati nel registro dei giri), Pages attivo. Ricerca rinominata in "Ovunque sotto 70 euro
+maggio-luglio".
 
-1. Allinea il repo (chiedi conferma prima del push): clona
-   `https://github.com/giovannimariaellerani/radar_voli`, copia i file di questa cartella, cancella i
-   vecchi file della radice (`__init__.py`, `__main__.py`, `alerts.py`, `config.py`, `google.py`,
-   `model.py`, `radar.py`, `ryanair.py`, `store.py`, `telegram.py`, `util.py`, `radar.yml`), fai commit
-   e push. Il `config.yaml` qui è quello di Giovanni con `skyscanner` tolto e i commenti aggiornati.
-2. Verifica con Giovanni (o con `gh`, se autenticato) che esistano i segreti `TELEGRAM_TOKEN` e
-   `TELEGRAM_CHAT_ID` e che Pages abbia Source = GitHub Actions.
-3. Lancia la prova: `gh workflow run radar.yml -f modalita=prova`, poi leggi il log del passaggio
-   "Controlla i voli": servono le righe `Ryanair: N richieste riuscite` e `Google Voli: N richieste riuscite`.
-4. Se una fonte non risponde dai server di GitHub, riporta l'errore a Giovanni e proponi soluzioni
-   gratuite.
-5. Aperti: riepilogo giornaliero anche come chat Claude; la ricerca "Ovunque sotto 50 euro in
-   primavera" ha budget 70 € e date maggio–luglio (rinominarla azzera lo storico, che ora è vuoto).
+- Lanciare una prova: da `gh` solo l'API REST funziona
+  (`gh api -X POST repos/giovannimariaellerani/radar_voli/actions/workflows/radar.yml/dispatches
+  -f ref=main -f 'inputs[modalita]=prova'`), poi leggi il log del passaggio "Controlla i voli":
+  servono le righe `Ryanair: N richieste riuscite` e `Google Voli: N richieste riuscite`.
+- Se una fonte non risponde dai server di GitHub, riporta l'errore a Giovanni e proponi soluzioni
+  gratuite.
+- Aperto: riepilogo giornaliero anche come chat Claude.
 
 ## Origine e riferimenti
 

@@ -76,6 +76,14 @@
   .toolbar .sep { width: 1px; background: var(--line); margin: 2px 6px; }
   .toolbar .lab { font-size: 12px; color: var(--muted); align-self: center; margin-right: 2px; }
   .vuoto { color: var(--muted); padding: 18px 0 8px; }
+  .modifica { font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 8px;
+              background: var(--accent); color: #fff; white-space: nowrap; }
+  .modifica:hover { text-decoration: none; opacity: .9; }
+  .avviso { background: var(--bad-soft); border: 1px solid var(--bad); border-radius: 12px;
+            padding: 12px 16px; margin-bottom: 18px; font-size: 14px; }
+  .avviso b { color: var(--bad); }
+  .avviso ul { margin: 6px 0 4px; padding-left: 20px; }
+  .avviso li { white-space: pre-line; }
   footer { color: var(--muted); font-size: 13px; margin-top: 28px; line-height: 1.7; }
   @media (max-width: 720px) {
     .wrap { padding: 20px 14px 50px; }
@@ -113,7 +121,10 @@
       </div>
     </div>
     <div class="chips" id="fonti"></div>
+    <a class="modifica" id="modifica" href="#" target="_blank" rel="noopener" hidden>✏️ Modifica ricerche</a>
   </header>
+
+  <div id="avvisi"></div>
 
   <div class="toolbar">
     <span class="lab">Grafico</span>
@@ -212,6 +223,24 @@ function intestazione() {
   });
   document.getElementById("fonti").innerHTML = chips.join("");
   const repo = dati.repo;
+  const linkConfig = repo ? `https://github.com/${esc(repo)}/edit/main/config.yaml` : "";
+  if (repo) {
+    const btn = document.getElementById("modifica");
+    btn.href = linkConfig;
+    btn.hidden = false;
+  }
+  const correggi = linkConfig ? ` <a href="${linkConfig}" target="_blank" rel="noopener">Apri config.yaml</a>` : "";
+  let avvisi = "";
+  if (dati.errore_config) {
+    avvisi += `<div class="avviso"><b>Il radar è fermo: c'è un errore in config.yaml.</b>${correggi}
+      <ul><li>${esc(dati.errore_config.replace(/^• /gm, ""))}</li></ul>
+      Qui sotto vedi gli ultimi dati salvati prima dell'errore.</div>`;
+  }
+  if ((dati.problemi_config || []).length) {
+    avvisi += `<div class="avviso"><b>In config.yaml c'è qualcosa da correggere</b> (il radar intanto continua con il resto).${correggi}
+      <ul>${dati.problemi_config.map(p => `<li>${esc(p)}</li>`).join("")}</ul></div>`;
+  }
+  document.getElementById("avvisi").innerHTML = avvisi;
   document.getElementById("piede").innerHTML = repo
     ? `Per cambiare cosa cerca il radar, modifica <a href="https://github.com/${esc(repo)}/edit/main/config.yaml">config.yaml</a>.
        Controlli e messaggi: <a href="https://github.com/${esc(repo)}/actions">registro dei giri</a>.<br>

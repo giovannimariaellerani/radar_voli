@@ -10,9 +10,31 @@
 #   - le date si scrivono così: 2027-03-15
 #   - le righe che iniziano con # sono commenti e vengono ignorate
 #
-#  Se cambi nome, date, mete, partenze o notti di una ricerca, il suo
-#  storico riparte da zero (per il radar è una ricerca nuova).
-#  Il budget invece puoi cambiarlo quando vuoi.
+#  Puoi cambiare date, mete, partenze, notti e budget quando vuoi:
+#  lo storico della ricerca resta. Riparte da zero solo se cambi il
+#  nome (se trasformi una ricerca in un'altra, dalle un nome nuovo).
+#
+#  Se scrivi male una ricerca, il radar salta solo quella, continua
+#  con le altre e ti scrive su Telegram cosa correggere.
+#
+#  PROMEMORIA: tutti i campi di una ricerca (copiane una qui sotto)
+#   nome: Londra a marzo        nome unico della ricerca
+#   partenze: [VCE, TSF]        aeroporti di partenza
+#   destinazione: BCN           aeroporto, città (LON, PAR, MIL...),
+#                               paese (Spagna, [Spagna, Portogallo])
+#                               oppure: ovunque
+#   andata: 2027-04-30          date precise: andata...
+#   ritorno: 2027-05-03         ...e ritorno (senza = solo andata)
+#   andata_dal: 2027-03-01      date flessibili: parto dal...
+#   andata_al: 2027-03-31       ...al
+#   notti: [2, 3]               con date flessibili: minimo e massimo
+#                               (senza = solo andata)
+#   giorni_partenza: [ven, sab] facoltativo: lun mar mer gio ven sab dom
+#   budget: 60                  euro a persona, andata e ritorno
+#   passeggeri: 2               da 1 a 9 (se manca: 1)
+#   solo_diretti: false         anche voli con scalo (se manca: true)
+#   escludi: [CAG, PMO]         con ovunque o paesi: mete da ignorare
+#   attiva: false               mette in pausa la ricerca
 # =====================================================================
 
 impostazioni:
@@ -57,7 +79,7 @@ ricerche:
   # ---------------------------------------------------------------
   # 3) QUALSIASI META SOTTO BUDGET (solo voli Ryanair)
   # ---------------------------------------------------------------
-  - nome: Ovunque sotto 50 euro in primavera
+  - nome: Ovunque sotto 70 euro maggio-luglio
     partenze: [TSF, VCE]
     destinazione: ovunque
     andata_dal: 2027-05-01
