@@ -1,0 +1,68 @@
+# =====================================================================
+#  RADAR VOLI · cosa cercare
+#
+#  Modifica questo file e salva con "Commit changes": dal controllo
+#  successivo il radar usa i nuovi valori.
+#
+#  Regole di scrittura (YAML):
+#   - rispetta i rientri con gli SPAZI (mai il tasto Tab)
+#   - ogni ricerca inizia con "- nome:"
+#   - le date si scrivono così: 2027-03-15
+#   - le righe che iniziano con # sono commenti e vengono ignorate
+#
+#  Se cambi nome, date, mete, partenze o notti di una ricerca, il suo
+#  storico riparte da zero (per il radar è una ricerca nuova).
+#  Il budget invece puoi cambiarlo quando vuoi.
+# =====================================================================
+
+impostazioni:
+  ora_riepilogo: 8            # ora italiana del riepilogo giornaliero
+  sotto_media_percento: 25    # avviso se il prezzo è almeno 25% sotto la media
+  giorni_media: 30            # la media usa i prezzi degli ultimi 30 giorni
+  controlli_minimi: 24        # controlli necessari prima di usare media e minimo storico
+  fonti: [ryanair, google]    # togline una per non usarla più
+  google_max_per_controllo: 15  # richieste a Google Voli per ogni giro orario
+
+ricerche:
+
+  # ---------------------------------------------------------------
+  # 1) META E DATE PRECISE
+  # ---------------------------------------------------------------
+  - nome: Barcellona ponte del 1° maggio
+    partenze: [VCE, TSF]
+    destinazione: BCN
+    andata: 2027-04-30
+    ritorno: 2027-05-03        # togli questa riga per cercare solo l'andata
+    budget: 90                 # euro a persona, andata e ritorno
+    passeggeri: 1
+    solo_diretti: true
+
+  # ---------------------------------------------------------------
+  # 2) META PRECISA, DATE FLESSIBILI
+  #    destinazione: codice aeroporto (STN) oppure città:
+  #    LON = Stansted, Luton, Gatwick, Heathrow · PAR, MIL, ROM, BRU...
+  #    Puoi anche scrivere un elenco: [STN, LTN]
+  # ---------------------------------------------------------------
+  - nome: Londra un weekend di marzo
+    partenze: [VCE, TSF]
+    destinazione: LON
+    andata_dal: 2027-03-01     # prima data utile per partire
+    andata_al: 2027-03-31      # ultima data utile per partire
+    notti: [2, 3]              # quante notti: minimo e massimo
+    giorni_partenza: [ven, sab]  # facoltativo: lun mar mer gio ven sab dom
+    budget: 60
+    passeggeri: 1
+    solo_diretti: true
+
+  # ---------------------------------------------------------------
+  # 3) QUALSIASI META SOTTO BUDGET (solo voli Ryanair)
+  # ---------------------------------------------------------------
+  - nome: Ovunque sotto 50 euro in primavera
+    partenze: [TSF, VCE]
+    destinazione: ovunque
+    andata_dal: 2027-03-01
+    andata_al: 2027-05-31
+    notti: [2, 4]
+    budget: 50
+    escludi: [CAG, PMO]        # facoltativo: mete da ignorare
+    # attiva: false            # togli il # per mettere in pausa la ricerca
