@@ -16,11 +16,11 @@
 # =====================================================================
 
 impostazioni:
-  ora_riepilogo: 8            # ora italiana del riepilogo giornaliero
-  sotto_media_percento: 25    # avviso se il prezzo è almeno 25% sotto la media
-  giorni_media: 30            # la media usa i prezzi degli ultimi 30 giorni
+  ora_riepilogo: 7            # ora italiana del riepilogo giornaliero
+  sotto_media_percento: 20    # avviso se il prezzo è almeno 20% sotto la media
+  giorni_media: 60            # la media usa i prezzi degli ultimi 60 giorni
   controlli_minimi: 24        # controlli necessari prima di usare media e minimo storico
-  fonti: [ryanair, google]    # togline una per non usarla più
+  fonti: [ryanair, google, skyscanner]    # togline una per non usarla più
   google_max_per_controllo: 15  # richieste a Google Voli per ogni giro orario
 
 ricerche:
@@ -43,15 +43,15 @@ ricerche:
   #    LON = Stansted, Luton, Gatwick, Heathrow · PAR, MIL, ROM, BRU...
   #    Puoi anche scrivere un elenco: [STN, LTN]
   # ---------------------------------------------------------------
-  - nome: Londra un weekend di marzo
+  - nome: Barcellona un weekend
     partenze: [VCE, TSF]
-    destinazione: LON
+    destinazione: BCN
     andata_dal: 2027-03-01     # prima data utile per partire
-    andata_al: 2027-03-31      # ultima data utile per partire
+    andata_al: 2027-05-31      # ultima data utile per partire
     notti: [2, 3]              # quante notti: minimo e massimo
-    giorni_partenza: [ven, sab]  # facoltativo: lun mar mer gio ven sab dom
+    giorni_partenza: [gio, ven, sab]  # facoltativo: lun mar mer gio ven sab dom
     budget: 60
-    passeggeri: 1
+    passeggeri: 2
     solo_diretti: true
 
   # ---------------------------------------------------------------
@@ -60,9 +60,9 @@ ricerche:
   - nome: Ovunque sotto 50 euro in primavera
     partenze: [TSF, VCE]
     destinazione: ovunque
-    andata_dal: 2027-03-01
-    andata_al: 2027-05-31
-    notti: [2, 4]
-    budget: 50
-    escludi: [CAG, PMO]        # facoltativo: mete da ignorare
+    andata_dal: 2027-05-01
+    andata_al: 2027-07-31
+    notti: [2, 7]
+    budget: 70
+    escludi: [CAG]        # facoltativo: mete da ignorare
     # attiva: false            # togli il # per mettere in pausa la ricerca
