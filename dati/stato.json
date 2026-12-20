@@ -8,8 +8,12 @@
   },
   "barcellona-un-weekend-b0254e": {
    "VCE|BCN|2027-03-11|2027-03-13": {
-    "prezzo": 92.56,
-    "ts": "2026-12-20T15:32:23Z"
+    "prezzo": 46.28,
+    "ts": "2026-12-20T15:55:12Z"
+   },
+   "VCE|BCN|2027-03-20|2027-03-23": {
+    "prezzo": 54.98,
+    "ts": "2026-12-20T15:55:12Z"
    }
   },
   "ovunque-sotto-70-euro-maggio-luglio-8411bb": {
@@ -204,7 +208,7 @@
   }
  },
  "cursori_google": {
-  "barcellona-un-weekend-b0254e": 26
+  "barcellona-un-weekend-b0254e": 39
  },
  "firme": {
   "barcellona-ponte-del-1-maggio-de6e20": "7402af",
@@ -214,16 +218,16 @@
  "fonti": {
   "google": {
    "avvisato": false,
-   "errori_consecutivi": 2,
-   "ultimo_controllo": "2026-12-20T15:45:48Z",
+   "errori_consecutivi": 3,
+   "ultimo_controllo": "2026-12-20T15:55:12Z",
    "ultimo_errore": "IndexError: list index out of range"
   },
   "ryanair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-20T15:45:48Z",
+   "ultimo_controllo": "2026-12-20T15:55:12Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-20T15:45:48Z"
+   "ultimo_ok": "2026-12-20T15:55:12Z"
   }
  },
  "ultimo_riepilogo": "2026-12-20"
