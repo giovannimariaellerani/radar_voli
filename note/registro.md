@@ -7,10 +7,9 @@ Ultimo aggiornamento: 2026-12-20
 ## Stato
 
 - **Obiettivo**: bot personale che controlla ogni ora i prezzi dei voli da VCE e TSF, salva lo storico e avvisa su Telegram solo per gli affari. Ispirato al reel “Radar Voli” di @casti.creates ([post](https://www.instagram.com/p/DhIprsgPI7m)).
-- **Prossimo passo**: far funzionare Google Voli con un browser automatico (Chromium) sui server di GitHub, gratis; nel frattempo il radar va avanti con Ryanair.
+- **Prossimo passo**: decidere se cercare un’altra fonte gratuita per le compagnie diverse da Ryanair (easyJet, Volotea, Wizz Air…). Google Voli è spento: rifiuta i prezzi ai server di GitHub anche con il browser automatico. Il radar va avanti con Ryanair.
 - **Domande aperte**:
-  - Il browser automatico riesce a leggere Google Voli dai server di GitHub? Da provare.
-  - Finché Google Voli fallisce, dopo 6 giri di fila arriva su Telegram l’avviso “Google Voli non risponde”: atteso, non è un guasto nuovo.
+  - Esiste una fonte gratuita per le compagnie diverse da Ryanair che risponda dai server di GitHub? Da valutare (Wizz Air, Travelpayouts…).
   - Riepilogo giornaliero anche come chat Claude (attività programmata)? Rimandato.
 
 ## Vincoli
@@ -50,6 +49,7 @@ Ultimo aggiornamento: 2026-12-20
 
 * &#91;2026-12-20\] Prezzo Ryanair diviso per il numero di passeggeri — il fare finder dà il totale, non il prezzo a persona; prima i prezzi della ricerca “Barcellona un weekend” (2 persone) risultavano doppi. Lo storico dei primi due giri di quella ricerca e i prezzi di quei giri in `tratte.csv` restano doppi (dati/ non si tocca a mano): si diluiscono nei giorni seguenti.
 * &#91;2026-12-20\] Google Voli: Giovanni ha scelto di provare un browser automatico (gratis, sui server di GitHub) invece di spegnere la fonte o di usare servizi a pagamento. Google resta acceso in `config.yaml` nel frattempo.
+* &#91;2026-12-20\] Google Voli spento in `config.yaml` (`fonti: [ryanair]`), scelto da Giovanni dopo la prova del browser automatico fallita. Sostituisce “Google resta acceso nel frattempo”. Si riaccende scrivendo `fonti: [ryanair, google]`.
 
 ## Dati esatti
 
@@ -85,13 +85,15 @@ Ultimo aggiornamento: 2026-12-20
 * &#91;2026-12-20\] ID ricerca = `id_ricerca(nome)` = slug del nome + impronta del nome (maiuscole e spazi doppi non contano). La `firma` (impronta di partenze, destinazioni, paesi, date, notti, giorni, passeggeri, solo\_diretti) sta in `stato.json` → `firme`.
 * &#91;2026-12-20\] Segreti `TELEGRAM_TOKEN` e `TELEGRAM_CHAT_ID` presenti (mascherati `***` nel registro del giro dell’11:40 UTC); GitHub Pages attivo (`has_pages: true`). Workflow “Radar Voli” id 461288851. Fino all’allineamento ogni giro falliva con `ImportError: attempted relative import with no known parent package` (`python -m radar`).
 * &#91;2026-12-20\] Ricerche attuali: “Barcellona ponte del 1° maggio”, “Barcellona un weekend”, “Ovunque sotto 70 euro maggio-luglio”.
-* &#91;2026-12-20\] Prove offline: 25 test superati, anche con Python 3.12 e librerie installate da zero.
+* &#91;2026-12-20\] Prove offline: 26 test superati, anche con Python 3.12 e librerie installate da zero.
 * &#91;2026-12-20\] Prova da riga di comando (solo API REST di `gh`): `gh api -X POST repos/giovannimariaellerani/radar_voli/actions/workflows/radar.yml/dispatches -f ref=main -f 'inputs[modalita]=prova'`.
 
 * &#91;2026-12-20\] Primo giro di prova dopo l’allineamento (run 50644308164, modalità prova): `Ryanair: 30 richieste riuscite, 0 fallite`; `Google Voli: 0 richieste riuscite, 3 fallite, 12 saltate perché la fonte non risponde` con `IndexError: list index out of range`; `Messaggi inviati: 5`; storico salvato e pagina pubblicata.
 * &#91;2026-12-20\] Ryanair, stesso volo VCE→BCN 11–13 mar 2027: 1 adulto andata 27,29 + ritorno 18,99 = 46,28 €; 2 adulti 54,58 + 37,98 = 92,56 €.
 * &#91;2026-12-20\] Errore Google riprodotto: `fast_flights/parser.py` riga 59, `payload[7][1][0]`. La pagina ricevuta è quella iniziale di Google Voli (titolo “Trova voli economici nel mondo…”), con le date lette e gli aeroporti vuoti; `ds:1` di 204 caratteri. Con l’indirizzo `/travel/flights/search` e gli aeroporti nel formato del sito (`{1: 1, 2: "VCE"}`) a volte arriva una pagina di risultati con `errorHasStatus: true`, a volte senza `ds:1`.
-* &#91;2026-12-20\] Ambiente cloud personale “radar_voli” per le sessioni di Claude Code: rete aperta verso `www.google.com`, `consent.google.com`, `services-api.ryanair.com`; script di preparazione `pip install -q -r requirements-dev.txt` (non ancora provato in una sessione nuova).
+* &#91;2026-12-20\] Ambiente cloud personale “radar_voli” per le sessioni di Claude Code: rete aperta verso `www.google.com`, `consent.google.com`, `www.gstatic.com`, `services-api.ryanair.com`; script di preparazione `pip install -q -r requirements-dev.txt` (non ancora provato in una sessione nuova).
+* &#91;2026-12-20\] Correzione Ryanair confermata dal giro 50646771050: “Barcellona un weekend” 46,28 € a persona (prima 92,56).
+* &#91;2026-12-20\] Prova Google Voli con browser automatico (Chromium + Playwright, modulo compilato come una persona: aeroporti, date in formato `30/04/2027`, “Fine”, “Cerca”): il modulo funziona, ma la richiesta dei risultati `GetShoppingResults` torna con `ErrorResponse` e la pagina mostra “Spiacenti. Si è verificato un problema.”. Stesso esito dalla sessione di Claude Code e dai server di GitHub (run 50648565505, ramo di prova, ~3 minuti). Dalla sessione di Claude Code, dopo molte prove, Google ha mostrato anche il reCAPTCHA “traffico insolito”. Indirizzo di ricerca creato dal sito: `/travel/flights/search?tfs=CBwQAhoe…` (campo 2 = 2, data nel campo 2 di ogni tratta).
 
 ## Provato e scartato
 
@@ -107,6 +109,7 @@ Ultimo aggiornamento: 2026-12-20
 * &#91;2026-12-20\] `fast-flights` 3.1.0 così com’è, senza browser — Google manda pagine senza voli: 0 richieste riuscite dai server di GitHub e dalla sessione di Claude Code. È l’ultima versione su PyPI (18/08/2026).
 * &#91;2026-12-20\] Integrazioni di `fast-flights` Bright Data e SearchApi — a pagamento, escluse dal vincolo “solo gratis”.
 * &#91;2026-12-20\] Aeroporti nel formato del sito (`{1: 1, 2: codice}`) e indirizzo `/search` — risposte di Google incostanti, nessun volo letto.
+* &#91;2026-12-20\] Google Voli con browser automatico (Chromium) sui server di GitHub — Google rifiuta i risultati ai server dei data center (`ErrorResponse` in `GetShoppingResults`): il browser non basta. Riprovare solo con un modo per uscire da un indirizzo non da data center.
 
 ## Archivio
 
