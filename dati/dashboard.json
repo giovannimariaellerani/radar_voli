@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-21T21:50:16Z",
+ "aggiornato": "2026-12-21T22:48:43Z",
  "fonti": {
   "google": {
    "attiva": false,
@@ -14,18 +14,18 @@
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Ryanair",
-   "ultimo_controllo": "2026-12-21T21:50:16Z",
+   "ultimo_controllo": "2026-12-21T22:48:43Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-21T21:50:16Z"
+   "ultimo_ok": "2026-12-21T22:48:43Z"
   },
   "wizzair": {
    "attiva": true,
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Wizz Air",
-   "ultimo_controllo": "2026-12-21T21:50:16Z",
+   "ultimo_controllo": "2026-12-21T22:48:43Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-21T21:50:16Z"
+   "ultimo_ok": "2026-12-21T22:48:43Z"
   }
  },
  "impostazioni": {
@@ -65,7 +65,7 @@
    "id": "barcellona-ponte-del-1-maggio-de6e20",
    "media": 84.98,
    "minimo": 84.98,
-   "n": 32,
+   "n": 33,
    "nome": "Barcellona ponte del 1° maggio",
    "offerte": [
     {
@@ -122,9 +122,9 @@
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza 1 mar – 31 mag 2027 · 2–3 notti · gio, ven, sab · 2 persone · solo diretti",
    "id": "barcellona-un-weekend-b0254e",
-   "media": 49.17,
+   "media": 49.08,
    "minimo": 46.28,
-   "n": 32,
+   "n": 33,
    "nome": "Barcellona un weekend",
    "offerte": [
     {
@@ -307,9 +307,9 @@
    "copertura_google": null,
    "descrizione": "TSF, VCE → ovunque · partenza 1 mag – 31 lug 2027 · 2–7 notti · 1 persona · solo diretti",
    "id": "ovunque-sotto-70-euro-maggio-luglio-8411bb",
-   "media": 32.98,
+   "media": 32.89,
    "minimo": 29.98,
-   "n": 32,
+   "n": 33,
    "nome": "Ovunque sotto 70 euro maggio-luglio",
    "offerte": [
     {
