@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-21T10:59:37Z",
+ "aggiornato": "2026-12-21T11:54:03Z",
  "fonti": {
   "google": {
    "attiva": false,
@@ -14,18 +14,18 @@
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Ryanair",
-   "ultimo_controllo": "2026-12-21T10:59:37Z",
+   "ultimo_controllo": "2026-12-21T11:54:03Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-21T10:59:37Z"
+   "ultimo_ok": "2026-12-21T11:54:03Z"
   },
   "wizzair": {
    "attiva": true,
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Wizz Air",
-   "ultimo_controllo": "2026-12-21T10:59:37Z",
+   "ultimo_controllo": "2026-12-21T11:54:03Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-21T10:59:37Z"
+   "ultimo_ok": "2026-12-21T11:54:03Z"
   }
  },
  "impostazioni": {
@@ -65,7 +65,7 @@
    "id": "barcellona-ponte-del-1-maggio-de6e20",
    "media": 84.98,
    "minimo": 84.98,
-   "n": 21,
+   "n": 22,
    "nome": "Barcellona ponte del 1° maggio",
    "offerte": [
     {
@@ -122,9 +122,9 @@
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza 1 mar – 31 mag 2027 · 2–3 notti · gio, ven, sab · 2 persone · solo diretti",
    "id": "barcellona-un-weekend-b0254e",
-   "media": 50.69,
+   "media": 50.49,
    "minimo": 46.28,
-   "n": 21,
+   "n": 22,
    "nome": "Barcellona un weekend",
    "offerte": [
     {
@@ -212,27 +212,6 @@
      "voli": "FR866 / FR867"
     },
     {
-     "andata": "2027-05-27T20:15",
-     "citta": "Barcellona",
-     "compagnia": "Ryanair",
-     "destinazione": "BCN",
-     "destinazione_nome": "Barcellona El Prat",
-     "fonte": "ryanair",
-     "giudizio": "Sopra la media",
-     "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=2&teens=0&children=0&infants=0&dateOut=2027-05-27&dateIn=2027-05-29&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=VCE&destinationIata=BCN",
-     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMjcoAGoFEgNWQ0VyBRIDQkNOGhwSCjIwMjctMDUtMjkoAGoFEgNCQ05yBRIDVkNFQgIBAUgBmAEB&hl=it&curr=EUR",
-     "media_tratta": 59.49,
-     "nuova": true,
-     "origine": "VCE",
-     "paese": "es",
-     "prezzo": 65.27,
-     "ritorno": "2027-05-29T22:40",
-     "scali": 0,
-     "sconto": -9.7,
-     "valuta": "EUR",
-     "voli": "FR776 / FR867"
-    },
-    {
      "andata": "2027-04-08T06:15",
      "citta": "Barcellona",
      "compagnia": "Ryanair",
@@ -273,6 +252,27 @@
      "sconto": -14.7,
      "valuta": "EUR",
      "voli": "FR776 / FR777"
+    },
+    {
+     "andata": "2027-05-27T20:15",
+     "citta": "Barcellona",
+     "compagnia": "Ryanair",
+     "destinazione": "BCN",
+     "destinazione_nome": "Barcellona El Prat",
+     "fonte": "ryanair",
+     "giudizio": "Sopra la media",
+     "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=2&teens=0&children=0&infants=0&dateOut=2027-05-27&dateIn=2027-05-29&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=VCE&destinationIata=BCN",
+     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMjcoAGoFEgNWQ0VyBRIDQkNOGhwSCjIwMjctMDUtMjkoAGoFEgNCQ05yBRIDVkNFQgIBAUgBmAEB&hl=it&curr=EUR",
+     "media_tratta": 59.49,
+     "nuova": true,
+     "origine": "VCE",
+     "paese": "es",
+     "prezzo": 72.04,
+     "ritorno": "2027-05-29T22:40",
+     "scali": 0,
+     "sconto": -21.1,
+     "valuta": "EUR",
+     "voli": "FR776 / FR867"
     }
    ],
    "passeggeri": 2,
@@ -289,16 +289,16 @@
     "destinazione_nome": "Tirana",
     "fonte": "wizzair",
     "giudizio": "Affare eccezionale",
-    "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/TIA/2027-05-05/2027-05-07/1/0/0/null",
-    "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNWQ0VyBRIDVElBGhwSCjIwMjctMDUtMDcoAGoFEgNUSUFyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
-    "media_tratta": 58.11,
+    "link": "https://www.wizzair.com/it-it/booking/select-flight/TSF/TIA/2027-05-05/2027-05-07/1/0/0/null",
+    "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNUU0ZyBRIDVElBGhwSCjIwMjctMDUtMDcoAGoFEgNUSUFyBRIDVFNGQgEBSAGYAQE=&hl=it&curr=EUR",
+    "media_tratta": 52.23,
     "nuova": true,
-    "origine": "VCE",
+    "origine": "TSF",
     "paese": "al",
     "prezzo": 29.98,
     "ritorno": "2027-05-07",
     "scali": 0,
-    "sconto": 48.4,
+    "sconto": 42.6,
     "sotto_budget": true,
     "valuta": "EUR",
     "voli": ""
@@ -307,9 +307,9 @@
    "copertura_google": null,
    "descrizione": "TSF, VCE → ovunque · partenza 1 mag – 31 lug 2027 · 2–7 notti · 1 persona · solo diretti",
    "id": "ovunque-sotto-70-euro-maggio-luglio-8411bb",
-   "media": 34.55,
+   "media": 34.34,
    "minimo": 29.98,
-   "n": 21,
+   "n": 22,
    "nome": "Ovunque sotto 70 euro maggio-luglio",
    "offerte": [
     {
@@ -320,16 +320,16 @@
      "destinazione_nome": "Tirana",
      "fonte": "wizzair",
      "giudizio": "Affare eccezionale",
-     "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/TIA/2027-05-05/2027-05-07/1/0/0/null",
-     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNWQ0VyBRIDVElBGhwSCjIwMjctMDUtMDcoAGoFEgNUSUFyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
-     "media_tratta": 58.11,
+     "link": "https://www.wizzair.com/it-it/booking/select-flight/TSF/TIA/2027-05-05/2027-05-07/1/0/0/null",
+     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNUU0ZyBRIDVElBGhwSCjIwMjctMDUtMDcoAGoFEgNUSUFyBRIDVFNGQgEBSAGYAQE=&hl=it&curr=EUR",
+     "media_tratta": 52.23,
      "nuova": true,
-     "origine": "VCE",
+     "origine": "TSF",
      "paese": "al",
      "prezzo": 29.98,
      "ritorno": "2027-05-07",
      "scali": 0,
-     "sconto": 48.4,
+     "sconto": 42.6,
      "valuta": "EUR",
      "voli": ""
     },
