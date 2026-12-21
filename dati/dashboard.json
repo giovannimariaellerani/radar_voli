@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-21T18:57:38Z",
+ "aggiornato": "2026-12-21T19:52:00Z",
  "fonti": {
   "google": {
    "attiva": false,
@@ -14,18 +14,18 @@
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Ryanair",
-   "ultimo_controllo": "2026-12-21T18:57:38Z",
+   "ultimo_controllo": "2026-12-21T19:52:00Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-21T18:57:38Z"
+   "ultimo_ok": "2026-12-21T19:52:00Z"
   },
   "wizzair": {
    "attiva": true,
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Wizz Air",
-   "ultimo_controllo": "2026-12-21T18:57:38Z",
+   "ultimo_controllo": "2026-12-21T19:52:00Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-21T18:57:38Z"
+   "ultimo_ok": "2026-12-21T19:52:00Z"
   }
  },
  "impostazioni": {
@@ -65,7 +65,7 @@
    "id": "barcellona-ponte-del-1-maggio-de6e20",
    "media": 84.98,
    "minimo": 84.98,
-   "n": 29,
+   "n": 30,
    "nome": "Barcellona ponte del 1° maggio",
    "offerte": [
     {
@@ -122,9 +122,9 @@
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza 1 mar – 31 mag 2027 · 2–3 notti · gio, ven, sab · 2 persone · solo diretti",
    "id": "barcellona-un-weekend-b0254e",
-   "media": 49.47,
+   "media": 49.37,
    "minimo": 46.28,
-   "n": 29,
+   "n": 30,
    "nome": "Barcellona un weekend",
    "offerte": [
     {
@@ -292,7 +292,7 @@
     "link": "https://www.wizzair.com/it-it/booking/select-flight/TSF/TIA/2027-05-05/2027-05-07/1/0/0/null",
     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNUU0ZyBRIDVElBGhwSCjIwMjctMDUtMDcoAGoFEgNUSUFyBRIDVFNGQgEBSAGYAQE=&hl=it&curr=EUR",
     "media_tratta": 52.23,
-    "nuova": true,
+    "nuova": false,
     "origine": "TSF",
     "paese": "al",
     "prezzo": 29.98,
@@ -307,9 +307,9 @@
    "copertura_google": null,
    "descrizione": "TSF, VCE → ovunque · partenza 1 mag – 31 lug 2027 · 2–7 notti · 1 persona · solo diretti",
    "id": "ovunque-sotto-70-euro-maggio-luglio-8411bb",
-   "media": 33.29,
+   "media": 33.18,
    "minimo": 29.98,
-   "n": 29,
+   "n": 30,
    "nome": "Ovunque sotto 70 euro maggio-luglio",
    "offerte": [
     {
@@ -323,7 +323,7 @@
      "link": "https://www.wizzair.com/it-it/booking/select-flight/TSF/TIA/2027-05-05/2027-05-07/1/0/0/null",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNUU0ZyBRIDVElBGhwSCjIwMjctMDUtMDcoAGoFEgNUSUFyBRIDVFNGQgEBSAGYAQE=&hl=it&curr=EUR",
      "media_tratta": 52.23,
-     "nuova": true,
+     "nuova": false,
      "origine": "TSF",
      "paese": "al",
      "prezzo": 29.98,
@@ -344,7 +344,7 @@
      "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/BUD/2027-05-15/2027-05-21/1/0/0/null",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMTUoAGoFEgNWQ0VyBRIDQlVEGhwSCjIwMjctMDUtMjEoAGoFEgNCVURyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
      "media_tratta": 42.03,
-     "nuova": true,
+     "nuova": false,
      "origine": "VCE",
      "paese": "hu",
      "prezzo": 34.98,
@@ -365,7 +365,7 @@
      "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/ALC/2027-05-06/2027-05-13/1/0/0/null",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDYoAGoFEgNWQ0VyBRIDQUxDGhwSCjIwMjctMDUtMTMoAGoFEgNBTENyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
      "media_tratta": 59.85,
-     "nuova": true,
+     "nuova": false,
      "origine": "VCE",
      "paese": "es",
      "prezzo": 39.98,
@@ -386,7 +386,7 @@
      "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/PMO/2027-05-04/2027-05-06/1/0/0/null",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDQoAGoFEgNWQ0VyBRIDUE1PGhwSCjIwMjctMDUtMDYoAGoFEgNQTU9yBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
      "media_tratta": 52.48,
-     "nuova": true,
+     "nuova": false,
      "origine": "VCE",
      "paese": "it",
      "prezzo": 42.98,
@@ -407,7 +407,7 @@
      "link": "https://www.wizzair.com/it-it/booking/select-flight/TSF/SKP/2027-05-19/2027-05-26/1/0/0/null",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMTkoAGoFEgNUU0ZyBRIDU0tQGhwSCjIwMjctMDUtMjYoAGoFEgNTS1ByBRIDVFNGQgEBSAGYAQE=&hl=it&curr=EUR",
      "media_tratta": 60.78,
-     "nuova": true,
+     "nuova": false,
      "origine": "TSF",
      "paese": "mk",
      "prezzo": 43.98,
@@ -428,7 +428,7 @@
      "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/BOD/2027-05-04/2027-05-08/1/0/0/null",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDQoAGoFEgNWQ0VyBRIDQk9EGhwSCjIwMjctMDUtMDgoAGoFEgNCT0RyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
      "media_tratta": 71.61,
-     "nuova": true,
+     "nuova": false,
      "origine": "VCE",
      "paese": "fr",
      "prezzo": 44.98,
@@ -512,7 +512,7 @@
      "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/MAD/2027-05-03/2027-05-07/1/0/0/null",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDMoAGoFEgNWQ0VyBRIDTUFEGhwSCjIwMjctMDUtMDcoAGoFEgNNQURyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
      "media_tratta": 60.6,
-     "nuova": true,
+     "nuova": false,
      "origine": "VCE",
      "paese": "es",
      "prezzo": 49.98,
@@ -533,7 +533,7 @@
      "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/VLC/2027-05-05/2027-05-12/1/0/0/null",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNWQ0VyBRIDVkxDGhwSCjIwMjctMDUtMTIoAGoFEgNWTENyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
      "media_tratta": 65.17,
-     "nuova": true,
+     "nuova": false,
      "origine": "VCE",
      "paese": "es",
      "prezzo": 49.98,
@@ -554,7 +554,7 @@
      "link": "https://www.wizzair.com/it-it/booking/select-flight/TSF/CLJ/2027-05-21/2027-05-24/1/0/0/null",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMjEoAGoFEgNUU0ZyBRIDQ0xKGhwSCjIwMjctMDUtMjQoAGoFEgNDTEpyBRIDVFNGQgEBSAGYAQE=&hl=it&curr=EUR",
      "media_tratta": 60.48,
-     "nuova": true,
+     "nuova": false,
      "origine": "TSF",
      "paese": "ro",
      "prezzo": 49.98,
