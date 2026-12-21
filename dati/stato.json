@@ -284,15 +284,15 @@
   "ryanair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-21T22:48:43Z",
+   "ultimo_controllo": "2026-12-21T23:43:54Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-21T22:48:43Z"
+   "ultimo_ok": "2026-12-21T23:43:54Z"
   },
   "wizzair": {
    "avvisato": false,
-   "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-21T22:48:43Z",
-   "ultimo_errore": "",
+   "errori_consecutivi": 1,
+   "ultimo_controllo": "2026-12-21T23:43:54Z",
+   "ultimo_errore": "FonteErrore: mappa delle rotte: HTTP 500",
    "ultimo_ok": "2026-12-21T22:48:43Z"
   }
  },
