@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-21T17:50:37Z",
+ "aggiornato": "2026-12-21T18:57:38Z",
  "fonti": {
   "google": {
    "attiva": false,
@@ -14,18 +14,18 @@
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Ryanair",
-   "ultimo_controllo": "2026-12-21T17:50:37Z",
+   "ultimo_controllo": "2026-12-21T18:57:38Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-21T17:50:37Z"
+   "ultimo_ok": "2026-12-21T18:57:38Z"
   },
   "wizzair": {
    "attiva": true,
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Wizz Air",
-   "ultimo_controllo": "2026-12-21T17:50:37Z",
+   "ultimo_controllo": "2026-12-21T18:57:38Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-21T17:50:37Z"
+   "ultimo_ok": "2026-12-21T18:57:38Z"
   }
  },
  "impostazioni": {
@@ -65,7 +65,7 @@
    "id": "barcellona-ponte-del-1-maggio-de6e20",
    "media": 84.98,
    "minimo": 84.98,
-   "n": 28,
+   "n": 29,
    "nome": "Barcellona ponte del 1° maggio",
    "offerte": [
     {
@@ -122,9 +122,9 @@
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza 1 mar – 31 mag 2027 · 2–3 notti · gio, ven, sab · 2 persone · solo diretti",
    "id": "barcellona-un-weekend-b0254e",
-   "media": 49.59,
+   "media": 49.47,
    "minimo": 46.28,
-   "n": 28,
+   "n": 29,
    "nome": "Barcellona un weekend",
    "offerte": [
     {
@@ -289,16 +289,16 @@
     "destinazione_nome": "Tirana",
     "fonte": "wizzair",
     "giudizio": "Affare eccezionale",
-    "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/TIA/2027-05-05/2027-05-07/1/0/0/null",
-    "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNWQ0VyBRIDVElBGhwSCjIwMjctMDUtMDcoAGoFEgNUSUFyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
-    "media_tratta": 58.11,
+    "link": "https://www.wizzair.com/it-it/booking/select-flight/TSF/TIA/2027-05-05/2027-05-07/1/0/0/null",
+    "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNUU0ZyBRIDVElBGhwSCjIwMjctMDUtMDcoAGoFEgNUSUFyBRIDVFNGQgEBSAGYAQE=&hl=it&curr=EUR",
+    "media_tratta": 52.23,
     "nuova": true,
-    "origine": "VCE",
+    "origine": "TSF",
     "paese": "al",
     "prezzo": 29.98,
     "ritorno": "2027-05-07",
     "scali": 0,
-    "sconto": 48.4,
+    "sconto": 42.6,
     "sotto_budget": true,
     "valuta": "EUR",
     "voli": ""
@@ -307,9 +307,9 @@
    "copertura_google": null,
    "descrizione": "TSF, VCE → ovunque · partenza 1 mag – 31 lug 2027 · 2–7 notti · 1 persona · solo diretti",
    "id": "ovunque-sotto-70-euro-maggio-luglio-8411bb",
-   "media": 33.41,
+   "media": 33.29,
    "minimo": 29.98,
-   "n": 28,
+   "n": 29,
    "nome": "Ovunque sotto 70 euro maggio-luglio",
    "offerte": [
     {
@@ -320,16 +320,16 @@
      "destinazione_nome": "Tirana",
      "fonte": "wizzair",
      "giudizio": "Affare eccezionale",
-     "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/TIA/2027-05-05/2027-05-07/1/0/0/null",
-     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNWQ0VyBRIDVElBGhwSCjIwMjctMDUtMDcoAGoFEgNUSUFyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
-     "media_tratta": 58.11,
+     "link": "https://www.wizzair.com/it-it/booking/select-flight/TSF/TIA/2027-05-05/2027-05-07/1/0/0/null",
+     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNUU0ZyBRIDVElBGhwSCjIwMjctMDUtMDcoAGoFEgNUSUFyBRIDVFNGQgEBSAGYAQE=&hl=it&curr=EUR",
+     "media_tratta": 52.23,
      "nuova": true,
-     "origine": "VCE",
+     "origine": "TSF",
      "paese": "al",
      "prezzo": 29.98,
      "ritorno": "2027-05-07",
      "scali": 0,
-     "sconto": 48.4,
+     "sconto": 42.6,
      "valuta": "EUR",
      "voli": ""
     },
@@ -404,11 +404,11 @@
      "destinazione_nome": "Skopje",
      "fonte": "wizzair",
      "giudizio": "Ottimo prezzo",
-     "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/SKP/2027-05-19/2027-05-26/1/0/0/null",
-     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMTkoAGoFEgNWQ0VyBRIDU0tQGhwSCjIwMjctMDUtMjYoAGoFEgNTS1ByBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
+     "link": "https://www.wizzair.com/it-it/booking/select-flight/TSF/SKP/2027-05-19/2027-05-26/1/0/0/null",
+     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMTkoAGoFEgNUU0ZyBRIDU0tQGhwSCjIwMjctMDUtMjYoAGoFEgNTS1ByBRIDVFNGQgEBSAGYAQE=&hl=it&curr=EUR",
      "media_tratta": 60.78,
      "nuova": true,
-     "origine": "VCE",
+     "origine": "TSF",
      "paese": "mk",
      "prezzo": 43.98,
      "ritorno": "2027-05-26T12:45",
@@ -631,7 +631,7 @@
    "passeggeri": 1,
    "stato": "attiva",
    "tipo": "ovunque",
-   "variazione_24h": -16.0
+   "variazione_24h": 0.0
   }
  ]
 }
