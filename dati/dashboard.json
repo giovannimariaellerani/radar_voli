@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-22T07:16:10Z",
+ "aggiornato": "2026-12-22T08:21:10Z",
  "fonti": {
   "google": {
    "attiva": false,
@@ -14,18 +14,18 @@
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Ryanair",
-   "ultimo_controllo": "2026-12-22T07:16:10Z",
+   "ultimo_controllo": "2026-12-22T08:21:10Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-22T07:16:10Z"
+   "ultimo_ok": "2026-12-22T08:21:10Z"
   },
   "wizzair": {
    "attiva": true,
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Wizz Air",
-   "ultimo_controllo": "2026-12-22T07:16:10Z",
+   "ultimo_controllo": "2026-12-22T08:21:10Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-22T07:16:10Z"
+   "ultimo_ok": "2026-12-22T08:21:10Z"
   }
  },
  "impostazioni": {
@@ -63,9 +63,9 @@
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza ven 30 apr 2027 · 3 notti · 1 persona · solo diretti",
    "id": "barcellona-ponte-del-1-maggio-de6e20",
-   "media": 85.11,
+   "media": 85.23,
    "minimo": 84.98,
-   "n": 41,
+   "n": 42,
    "nome": "Barcellona ponte del 1° maggio",
    "offerte": [
     {
@@ -122,9 +122,9 @@
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza 1 mar – 31 mag 2027 · 2–3 notti · gio, ven, sab · 2 persone · solo diretti",
    "id": "barcellona-un-weekend-b0254e",
-   "media": 48.54,
+   "media": 48.48,
    "minimo": 46.28,
-   "n": 41,
+   "n": 42,
    "nome": "Barcellona un weekend",
    "offerte": [
     {
@@ -247,11 +247,11 @@
      "origine": "VCE",
      "paese": "es",
      "prezzo": 70.8,
-     "ritorno": "2027-04-17T22:40",
+     "ritorno": "2027-04-17T12:55",
      "scali": 0,
      "sconto": -18.7,
      "valuta": "EUR",
-     "voli": "FR776 / FR867"
+     "voli": "FR776 / FR777"
     },
     {
      "andata": "2027-05-27T20:15",
@@ -307,9 +307,9 @@
    "copertura_google": null,
    "descrizione": "TSF, VCE → ovunque · partenza 1 mag – 31 lug 2027 · 2–7 notti · 1 persona · solo diretti",
    "id": "ovunque-sotto-70-euro-maggio-luglio-8411bb",
-   "media": 32.32,
+   "media": 32.27,
    "minimo": 29.98,
-   "n": 41,
+   "n": 42,
    "nome": "Ovunque sotto 70 euro maggio-luglio",
    "offerte": [
     {
@@ -575,7 +575,7 @@
      "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-05-12&dateIn=2027-05-17&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=VCE&destinationIata=CTA",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMTIoAGoFEgNWQ0VyBRIDQ1RBGhwSCjIwMjctMDUtMTcoAGoFEgNDVEFyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
      "media_tratta": 67.85,
-     "nuova": true,
+     "nuova": false,
      "origine": "VCE",
      "paese": "it",
      "prezzo": 50.58,
@@ -595,33 +595,33 @@
      "giudizio": "Sotto la media",
      "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-05-05&dateIn=2027-05-10&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=TSF&destinationIata=KTW",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNUU0ZyBRIDS1RXGhwSCjIwMjctMDUtMTAoAGoFEgNLVFdyBRIDVFNGQgEBSAGYAQE=&hl=it&curr=EUR",
-     "media_tratta": 56.98,
+     "media_tratta": 56.48,
      "nuova": false,
      "origine": "TSF",
      "paese": "pl",
      "prezzo": 50.98,
      "ritorno": "2027-05-10T19:05",
      "scali": 0,
-     "sconto": 10.5,
+     "sconto": 9.7,
      "valuta": "EUR",
      "voli": "FR2383 / FR2382"
     },
     {
-     "andata": "2027-05-06T05:50",
+     "andata": "2027-05-01T08:15",
      "citta": "Lamezia",
      "compagnia": "Ryanair",
      "destinazione": "SUF",
      "destinazione_nome": "Lamezia",
      "fonte": "ryanair",
      "giudizio": "Sotto la media",
-     "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-05-06&dateIn=2027-05-13&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=VCE&destinationIata=SUF",
-     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDYoAGoFEgNWQ0VyBRIDU1VGGhwSCjIwMjctMDUtMTMoAGoFEgNTVUZyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
+     "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-05-01&dateIn=2027-05-07&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=VCE&destinationIata=SUF",
+     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDEoAGoFEgNWQ0VyBRIDU1VGGhwSCjIwMjctMDUtMDcoAGoFEgNTVUZyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
      "media_tratta": 63.08,
      "nuova": true,
      "origine": "VCE",
      "paese": "it",
      "prezzo": 52.78,
-     "ritorno": "2027-05-13T07:50",
+     "ritorno": "2027-05-07T23:35",
      "scali": 0,
      "sconto": 16.3,
      "valuta": "EUR",
