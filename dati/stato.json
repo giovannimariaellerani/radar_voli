@@ -189,6 +189,10 @@
     "prezzo": 59.51,
     "ts": "2026-12-20T15:32:23Z"
    },
+   "SKG": {
+    "prezzo": 85.98,
+    "ts": "2026-12-22T20:51:26Z"
+   },
    "SKP": {
     "prezzo": 43.98,
     "ts": "2026-12-20T19:33:52Z"
@@ -267,7 +271,7 @@
   "barcellona-un-weekend-b0254e": 39
  },
  "cursori_wizzair": {
-  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 69
+  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 105
  },
  "firme": {
   "barcellona-ponte-del-1-maggio-de6e20": "7402af",
@@ -284,16 +288,16 @@
   "ryanair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-22T14:58:32Z",
+   "ultimo_controllo": "2026-12-22T20:51:26Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-22T14:58:32Z"
+   "ultimo_ok": "2026-12-22T20:51:26Z"
   },
   "wizzair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-22T14:58:32Z",
+   "ultimo_controllo": "2026-12-22T20:51:26Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-22T14:58:32Z"
+   "ultimo_ok": "2026-12-22T20:51:26Z"
   }
  },
  "ultimo_riepilogo": "2026-12-22"
