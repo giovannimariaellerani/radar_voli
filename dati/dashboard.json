@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-22T11:52:04Z",
+ "aggiornato": "2026-12-22T13:06:38Z",
  "fonti": {
   "google": {
    "attiva": false,
@@ -14,18 +14,18 @@
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Ryanair",
-   "ultimo_controllo": "2026-12-22T11:52:04Z",
+   "ultimo_controllo": "2026-12-22T13:06:38Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-22T11:52:04Z"
+   "ultimo_ok": "2026-12-22T13:06:38Z"
   },
   "wizzair": {
    "attiva": true,
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Wizz Air",
-   "ultimo_controllo": "2026-12-22T11:52:04Z",
+   "ultimo_controllo": "2026-12-22T13:06:38Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-22T11:52:04Z"
+   "ultimo_ok": "2026-12-22T13:06:38Z"
   }
  },
  "impostazioni": {
@@ -63,9 +63,9 @@
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza ven 30 apr 2027 · 3 notti · 1 persona · solo diretti",
    "id": "barcellona-ponte-del-1-maggio-de6e20",
-   "media": 85.57,
+   "media": 85.68,
    "minimo": 84.98,
-   "n": 45,
+   "n": 46,
    "nome": "Barcellona ponte del 1° maggio",
    "offerte": [
     {
@@ -122,9 +122,9 @@
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza 1 mar – 31 mag 2027 · 2–3 notti · gio, ven, sab · 2 persone · solo diretti",
    "id": "barcellona-un-weekend-b0254e",
-   "media": 48.34,
+   "media": 48.29,
    "minimo": 46.28,
-   "n": 45,
+   "n": 46,
    "nome": "Barcellona un weekend",
    "offerte": [
     {
@@ -267,10 +267,10 @@
      "nuova": false,
      "origine": "VCE",
      "paese": "es",
-     "prezzo": 72.04,
+     "prezzo": 73.04,
      "ritorno": "2027-05-29T22:40",
      "scali": 0,
-     "sconto": -20.4,
+     "sconto": -22.1,
      "valuta": "EUR",
      "voli": "FR776 / FR867"
     }
@@ -307,9 +307,9 @@
    "copertura_google": null,
    "descrizione": "TSF, VCE → ovunque · partenza 1 mag – 31 lug 2027 · 2–7 notti · 1 persona · solo diretti",
    "id": "ovunque-sotto-70-euro-maggio-luglio-8411bb",
-   "media": 32.11,
+   "media": 32.07,
    "minimo": 29.98,
-   "n": 45,
+   "n": 46,
    "nome": "Ovunque sotto 70 euro maggio-luglio",
    "offerte": [
     {
