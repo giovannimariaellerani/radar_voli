@@ -22,8 +22,8 @@
     "ts": "2026-12-20T15:32:23Z"
    },
    "ALC": {
-    "prezzo": 39.98,
-    "ts": "2026-12-20T19:33:52Z"
+    "prezzo": 34.98,
+    "ts": "2026-12-23T08:46:26Z"
    },
    "ATH": {
     "prezzo": 73.98,
@@ -82,8 +82,8 @@
     "ts": "2026-12-20T15:32:23Z"
    },
    "CLJ": {
-    "prezzo": 49.98,
-    "ts": "2026-12-20T19:33:52Z"
+    "prezzo": 44.98,
+    "ts": "2026-12-23T08:46:26Z"
    },
    "CRL": {
     "prezzo": 55.98,
@@ -271,7 +271,7 @@
   "barcellona-un-weekend-b0254e": 39
  },
  "cursori_wizzair": {
-  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 12
+  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 48
  },
  "firme": {
   "barcellona-ponte-del-1-maggio-de6e20": "7402af",
@@ -288,17 +288,17 @@
   "ryanair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-23T01:23:45Z",
+   "ultimo_controllo": "2026-12-23T08:46:26Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-23T01:23:45Z"
+   "ultimo_ok": "2026-12-23T08:46:26Z"
   },
   "wizzair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-23T01:23:45Z",
+   "ultimo_controllo": "2026-12-23T08:46:26Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-23T01:23:45Z"
+   "ultimo_ok": "2026-12-23T08:46:26Z"
   }
  },
- "ultimo_riepilogo": "2026-12-22"
+ "ultimo_riepilogo": "2026-12-23"
 }
