@@ -15,6 +15,10 @@
     "prezzo": 47.28,
     "ts": "2026-12-24T10:18:52Z"
    },
+   "VCE|BCN|2027-03-13|2027-03-15": {
+    "prezzo": 46.57,
+    "ts": "2026-12-24T17:43:25Z"
+   },
    "VCE|BCN|2027-03-20|2027-03-23": {
     "prezzo": 54.98,
     "ts": "2026-12-20T15:55:12Z"
@@ -106,8 +110,8 @@
     "ts": "2026-12-20T15:32:23Z"
    },
    "EMA": {
-    "prezzo": 69.98,
-    "ts": "2026-12-20T15:32:23Z"
+    "prezzo": 61.98,
+    "ts": "2026-12-24T17:43:25Z"
    },
    "EVN": {
     "prezzo": 89.98,
@@ -275,7 +279,7 @@
   "barcellona-un-weekend-b0254e": 39
  },
  "cursori_wizzair": {
-  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 63
+  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 99
  },
  "firme": {
   "barcellona-ponte-del-1-maggio-de6e20": "7402af",
@@ -292,16 +296,16 @@
   "ryanair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-24T10:18:52Z",
+   "ultimo_controllo": "2026-12-24T17:43:25Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-24T10:18:52Z"
+   "ultimo_ok": "2026-12-24T17:43:25Z"
   },
   "wizzair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-24T10:18:52Z",
+   "ultimo_controllo": "2026-12-24T17:43:25Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-24T10:18:52Z"
+   "ultimo_ok": "2026-12-24T17:43:25Z"
   }
  },
  "ultimo_riepilogo": "2026-12-24"
