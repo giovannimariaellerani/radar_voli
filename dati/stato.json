@@ -279,7 +279,7 @@
   "barcellona-un-weekend-b0254e": 39
  },
  "cursori_wizzair": {
-  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 114
+  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 21
  },
  "firme": {
   "barcellona-ponte-del-1-maggio-de6e20": "7402af",
@@ -296,16 +296,16 @@
   "ryanair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-25T17:43:46Z",
+   "ultimo_controllo": "2026-12-25T22:52:11Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-25T17:43:46Z"
+   "ultimo_ok": "2026-12-25T22:52:11Z"
   },
   "wizzair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-25T17:43:46Z",
+   "ultimo_controllo": "2026-12-25T22:52:11Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-25T17:43:46Z"
+   "ultimo_ok": "2026-12-25T22:52:11Z"
   }
  },
  "ultimo_riepilogo": "2026-12-25"
