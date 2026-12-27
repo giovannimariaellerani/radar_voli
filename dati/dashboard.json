@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-27T14:33:10Z",
+ "aggiornato": "2026-12-27T19:44:59Z",
  "fonti": {
   "google": {
    "attiva": false,
@@ -14,18 +14,18 @@
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Ryanair",
-   "ultimo_controllo": "2026-12-27T14:33:10Z",
+   "ultimo_controllo": "2026-12-27T19:44:59Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-27T14:33:10Z"
+   "ultimo_ok": "2026-12-27T19:44:59Z"
   },
   "wizzair": {
    "attiva": true,
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Wizz Air",
-   "ultimo_controllo": "2026-12-27T14:33:10Z",
+   "ultimo_controllo": "2026-12-27T19:44:59Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-27T14:33:10Z"
+   "ultimo_ok": "2026-12-27T19:44:59Z"
   }
  },
  "impostazioni": {
@@ -63,9 +63,9 @@
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza ven 30 apr 2027 · 3 notti · 1 persona · solo diretti",
    "id": "barcellona-ponte-del-1-maggio-de6e20",
-   "media": 86.71,
+   "media": 86.68,
    "minimo": 84.98,
-   "n": 68,
+   "n": 69,
    "nome": "Barcellona ponte del 1° maggio",
    "offerte": [
     {
@@ -107,7 +107,7 @@
     "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=2&teens=0&children=0&infants=0&dateOut=2027-03-06&dateIn=2027-03-09&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=VCE&destinationIata=BCN",
     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDMtMDYoAGoFEgNWQ0VyBRIDQkNOGhwSCjIwMjctMDMtMDkoAGoFEgNCQ05yBRIDVkNFQgIBAUgBmAEB&hl=it&curr=EUR",
     "media_tratta": 58.76,
-    "nuova": true,
+    "nuova": false,
     "origine": "VCE",
     "paese": "es",
     "prezzo": 46.57,
@@ -122,9 +122,9 @@
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza 1 mar – 31 mag 2027 · 2–3 notti · gio, ven, sab · 2 persone · solo diretti",
    "id": "barcellona-un-weekend-b0254e",
-   "media": 47.72,
+   "media": 47.71,
    "minimo": 46.28,
-   "n": 68,
+   "n": 69,
    "nome": "Barcellona un weekend",
    "offerte": [
     {
@@ -138,7 +138,7 @@
      "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=2&teens=0&children=0&infants=0&dateOut=2027-03-06&dateIn=2027-03-09&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=VCE&destinationIata=BCN",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDMtMDYoAGoFEgNWQ0VyBRIDQkNOGhwSCjIwMjctMDMtMDkoAGoFEgNCQ05yBRIDVkNFQgIBAUgBmAEB&hl=it&curr=EUR",
      "media_tratta": 58.76,
-     "nuova": true,
+     "nuova": false,
      "origine": "VCE",
      "paese": "es",
      "prezzo": 46.57,
@@ -155,17 +155,17 @@
      "destinazione": "BCN",
      "destinazione_nome": "Barcellona El Prat",
      "fonte": "ryanair",
-     "giudizio": "Sotto la media",
+     "giudizio": "Nella media",
      "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=2&teens=0&children=0&infants=0&dateOut=2027-03-20&dateIn=2027-03-23&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=VCE&destinationIata=BCN",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDMtMjAoAGoFEgNWQ0VyBRIDQkNOGhwSCjIwMjctMDMtMjMoAGoFEgNCQ05yBRIDVkNFQgIBAUgBmAEB&hl=it&curr=EUR",
      "media_tratta": 59.13,
-     "nuova": true,
+     "nuova": false,
      "origine": "VCE",
      "paese": "es",
-     "prezzo": 51.16,
+     "prezzo": 56.16,
      "ritorno": "2027-03-23T20:40",
      "scali": 0,
-     "sconto": 13.5,
+     "sconto": 5.0,
      "valuta": "EUR",
      "voli": "FR879 / FR867"
     },
@@ -278,7 +278,7 @@
    "passeggeri": 2,
    "stato": "attiva",
    "tipo": "flessibile",
-   "variazione_24h": -0.71
+   "variazione_24h": 0.0
   },
   {
    "attuale": {
@@ -307,9 +307,9 @@
    "copertura_google": null,
    "descrizione": "TSF, VCE → ovunque · partenza 1 mag – 31 lug 2027 · 2–7 notti · 1 persona · solo diretti",
    "id": "ovunque-sotto-70-euro-maggio-luglio-8411bb",
-   "media": 32.22,
+   "media": 32.18,
    "minimo": 29.98,
-   "n": 68,
+   "n": 69,
    "nome": "Ovunque sotto 70 euro maggio-luglio",
    "offerte": [
     {
@@ -330,6 +330,27 @@
      "ritorno": "2027-05-07",
      "scali": 0,
      "sconto": 42.1,
+     "valuta": "EUR",
+     "voli": ""
+    },
+    {
+     "andata": "2027-05-05T08:15",
+     "citta": "Palermo (Sicilia)\r\n",
+     "compagnia": "Wizz Air",
+     "destinazione": "PMO",
+     "destinazione_nome": "Palermo (Sicilia)\r\n",
+     "fonte": "wizzair",
+     "giudizio": "Ottimo prezzo",
+     "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/PMO/2027-05-05/2027-05-12/1/0/0/null",
+     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNWQ0VyBRIDUE1PGhwSCjIwMjctMDUtMTIoAGoFEgNQTU9yBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
+     "media_tratta": 52.25,
+     "nuova": false,
+     "origine": "VCE",
+     "paese": "it",
+     "prezzo": 39.98,
+     "ritorno": "2027-05-12T06:00",
+     "scali": 0,
+     "sconto": 23.5,
      "valuta": "EUR",
      "voli": ""
     },
@@ -376,6 +397,27 @@
      "voli": ""
     },
     {
+     "andata": "2027-05-01T06:15",
+     "citta": "Bordeaux",
+     "compagnia": "Wizz Air",
+     "destinazione": "BOD",
+     "destinazione_nome": "Bordeaux",
+     "fonte": "wizzair",
+     "giudizio": "Ottimo prezzo",
+     "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/BOD/2027-05-01/2027-05-04/1/0/0/null",
+     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDEoAGoFEgNWQ0VyBRIDQk9EGhwSCjIwMjctMDUtMDQoAGoFEgNCT0RyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
+     "media_tratta": 68.9,
+     "nuova": false,
+     "origine": "VCE",
+     "paese": "fr",
+     "prezzo": 44.98,
+     "ritorno": "2027-05-04T08:45",
+     "scali": 0,
+     "sconto": 34.7,
+     "valuta": "EUR",
+     "voli": ""
+    },
+    {
      "andata": "2027-05-04T22:00",
      "citta": "Vienna",
      "compagnia": "Ryanair",
@@ -418,6 +460,27 @@
      "voli": "FR3870 / FR3871"
     },
     {
+     "andata": "2027-05-25T21:20",
+     "citta": "Budapest",
+     "compagnia": "Wizz Air",
+     "destinazione": "BUD",
+     "destinazione_nome": "Budapest",
+     "fonte": "wizzair",
+     "giudizio": "Sotto la media",
+     "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/BUD/2027-05-25/2027-05-29/1/0/0/null",
+     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMjUoAGoFEgNWQ0VyBRIDQlVEGhwSCjIwMjctMDUtMjkoAGoFEgNCVURyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
+     "media_tratta": 55.48,
+     "nuova": false,
+     "origine": "VCE",
+     "paese": "hu",
+     "prezzo": 48.98,
+     "ritorno": "2027-05-29T19:15",
+     "scali": 0,
+     "sconto": 11.7,
+     "valuta": "EUR",
+     "voli": ""
+    },
+    {
      "andata": "2027-05-12T07:15",
      "citta": "Catania",
      "compagnia": "Ryanair",
@@ -427,14 +490,14 @@
      "giudizio": "Ottimo prezzo",
      "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-05-12&dateIn=2027-05-17&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=VCE&destinationIata=CTA",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMTIoAGoFEgNWQ0VyBRIDQ1RBGhwSCjIwMjctMDUtMTcoAGoFEgNDVEFyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
-     "media_tratta": 68.71,
+     "media_tratta": 68.55,
      "nuova": false,
      "origine": "VCE",
      "paese": "it",
      "prezzo": 50.58,
      "ritorno": "2027-05-17T06:30",
      "scali": 0,
-     "sconto": 26.4,
+     "sconto": 26.2,
      "valuta": "EUR",
      "voli": "FR280 / FR546"
     },
@@ -448,7 +511,7 @@
      "giudizio": "Sotto la media",
      "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-05-19&dateIn=2027-05-24&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=TSF&destinationIata=KTW",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMTkoAGoFEgNUU0ZyBRIDS1RXGhwSCjIwMjctMDUtMjQoAGoFEgNLVFdyBRIDVFNGQgEBSAGYAQE=&hl=it&curr=EUR",
-     "media_tratta": 57.95,
+     "media_tratta": 57.93,
      "nuova": false,
      "origine": "TSF",
      "paese": "pl",
@@ -502,27 +565,6 @@
      "voli": ""
     },
     {
-     "andata": "2027-06-02T16:05",
-     "citta": "Budapest",
-     "compagnia": "Ryanair",
-     "destinazione": "BUD",
-     "destinazione_nome": "Budapest",
-     "fonte": "ryanair",
-     "giudizio": "Nella media",
-     "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-06-02&dateIn=2027-06-09&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=VCE&destinationIata=BUD",
-     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMDIoAGoFEgNWQ0VyBRIDQlVEGhwSCjIwMjctMDYtMDkoAGoFEgNCVURyBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
-     "media_tratta": 55.3,
-     "nuova": false,
-     "origine": "VCE",
-     "paese": "hu",
-     "prezzo": 51.98,
-     "ritorno": "2027-06-09T17:50",
-     "scali": 0,
-     "sconto": 6.0,
-     "valuta": "EUR",
-     "voli": "FR630 / FR629"
-    },
-    {
      "andata": "2027-05-06T05:50",
      "citta": "Lamezia",
      "compagnia": "Ryanair",
@@ -544,7 +586,7 @@
      "voli": "FR3625 / FR3624"
     },
     {
-     "andata": "2027-05-12T07:05",
+     "andata": "2027-05-12T16:20",
      "citta": "Napoli",
      "compagnia": "Ryanair",
      "destinazione": "NAP",
@@ -553,16 +595,16 @@
      "giudizio": "Ottimo prezzo",
      "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-05-12&dateIn=2027-05-19&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=VCE&destinationIata=NAP",
      "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMTIoAGoFEgNWQ0VyBRIDTkFQGhwSCjIwMjctMDUtMTkoAGoFEgNOQVByBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
-     "media_tratta": 67.55,
+     "media_tratta": 68.02,
      "nuova": false,
      "origine": "VCE",
      "paese": "it",
      "prezzo": 52.78,
      "ritorno": "2027-05-19T18:05",
      "scali": 0,
-     "sconto": 21.9,
+     "sconto": 22.4,
      "valuta": "EUR",
-     "voli": "FR868 / FR825"
+     "voli": "FR824 / FR825"
     },
     {
      "andata": "2027-05-06T11:45",
@@ -584,54 +626,12 @@
      "sconto": 2.8,
      "valuta": "EUR",
      "voli": ""
-    },
-    {
-     "andata": "2027-05-21T10:00",
-     "citta": "Poznań",
-     "compagnia": "Ryanair",
-     "destinazione": "POZ",
-     "destinazione_nome": "Poznan",
-     "fonte": "ryanair",
-     "giudizio": "Sotto la media",
-     "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-05-21&dateIn=2027-05-23&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=TSF&destinationIata=POZ",
-     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMjEoAGoFEgNUU0ZyBRIDUE9aGhwSCjIwMjctMDUtMjMoAGoFEgNQT1pyBRIDVFNGQgEBSAGYAQE=&hl=it&curr=EUR",
-     "media_tratta": 61.25,
-     "nuova": false,
-     "origine": "TSF",
-     "paese": "pl",
-     "prezzo": 52.98,
-     "ritorno": "2027-05-23T11:35",
-     "scali": 0,
-     "sconto": 13.5,
-     "valuta": "EUR",
-     "voli": "FR7507 / FR7508"
-    },
-    {
-     "andata": "2027-06-15",
-     "citta": "Palermo (Sicilia)\r\n",
-     "compagnia": "Wizz Air",
-     "destinazione": "PMO",
-     "destinazione_nome": "Palermo (Sicilia)\r\n",
-     "fonte": "wizzair",
-     "giudizio": "Sotto la media",
-     "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/PMO/2027-06-15/2027-06-17/1/0/0/null",
-     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDYtMTUoAGoFEgNWQ0VyBRIDUE1PGhwSCjIwMjctMDYtMTcoAGoFEgNQTU9yBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
-     "media_tratta": 62.14,
-     "nuova": false,
-     "origine": "VCE",
-     "paese": "it",
-     "prezzo": 52.98,
-     "ritorno": "2027-06-17",
-     "scali": 0,
-     "sconto": 14.7,
-     "valuta": "EUR",
-     "voli": ""
     }
    ],
    "passeggeri": 1,
    "stato": "attiva",
    "tipo": "ovunque",
-   "variazione_24h": 0.0
+   "variazione_24h": -16.0
   }
  ]
 }
