@@ -50,8 +50,8 @@
     "ts": "2026-12-20T19:33:52Z"
    },
    "BCN": {
-    "prezzo": 49.98,
-    "ts": "2026-12-28T17:46:00Z"
+    "prezzo": 44.98,
+    "ts": "2026-12-29T09:32:16Z"
    },
    "BDS": {
     "prezzo": 51.98,
@@ -116,6 +116,10 @@
    "EDI": {
     "prezzo": 119.98,
     "ts": "2026-12-20T15:32:23Z"
+   },
+   "EIN": {
+    "prezzo": 108.98,
+    "ts": "2026-12-29T09:32:16Z"
    },
    "EMA": {
     "prezzo": 61.98,
@@ -202,8 +206,8 @@
     "ts": "2026-12-21T09:09:47Z"
    },
    "SDR": {
-    "prezzo": 59.51,
-    "ts": "2026-12-20T15:32:23Z"
+    "prezzo": 52.06,
+    "ts": "2026-12-29T09:32:16Z"
    },
    "SKG": {
     "prezzo": 85.98,
@@ -222,8 +226,8 @@
     "ts": "2026-12-20T15:32:23Z"
    },
    "SUF": {
-    "prezzo": 52.78,
-    "ts": "2026-12-20T15:32:23Z"
+    "prezzo": 45.98,
+    "ts": "2026-12-29T09:32:16Z"
    },
    "SVQ": {
     "prezzo": 69.98,
@@ -274,12 +278,12 @@
     "ts": "2026-12-20T21:00:29Z"
    },
    "WMI": {
-    "prezzo": 57.98,
-    "ts": "2026-12-20T15:32:23Z"
+    "prezzo": 51.98,
+    "ts": "2026-12-29T09:32:16Z"
    },
    "WRO": {
-    "prezzo": 56.9,
-    "ts": "2026-12-20T15:32:23Z"
+    "prezzo": 48.34,
+    "ts": "2026-12-29T09:32:16Z"
    }
   }
  },
@@ -287,7 +291,7 @@
   "barcellona-un-weekend-b0254e": 39
  },
  "cursori_wizzair": {
-  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 66
+  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 102
  },
  "firme": {
   "barcellona-ponte-del-1-maggio-de6e20": "7402af",
@@ -304,17 +308,17 @@
   "ryanair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-29T01:52:31Z",
+   "ultimo_controllo": "2026-12-29T09:32:16Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-29T01:52:31Z"
+   "ultimo_ok": "2026-12-29T09:32:16Z"
   },
   "wizzair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-29T01:52:31Z",
+   "ultimo_controllo": "2026-12-29T09:32:16Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-29T01:52:31Z"
+   "ultimo_ok": "2026-12-29T09:32:16Z"
   }
  },
- "ultimo_riepilogo": "2026-12-28"
+ "ultimo_riepilogo": "2026-12-29"
 }
