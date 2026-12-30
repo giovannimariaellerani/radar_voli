@@ -42,12 +42,12 @@
     "ts": "2026-12-23T08:46:26Z"
    },
    "ATH": {
-    "prezzo": 65.98,
-    "ts": "2026-12-25T10:28:00Z"
+    "prezzo": 52.38,
+    "ts": "2026-12-30T18:18:32Z"
    },
    "BBU": {
-    "prezzo": 56.98,
-    "ts": "2026-12-20T19:33:52Z"
+    "prezzo": 43.58,
+    "ts": "2026-12-30T18:18:32Z"
    },
    "BCN": {
     "prezzo": 44.98,
@@ -66,12 +66,12 @@
     "ts": "2026-12-28T17:46:00Z"
    },
    "BIO": {
-    "prezzo": 59.98,
-    "ts": "2026-12-20T15:32:23Z"
+    "prezzo": 47.58,
+    "ts": "2026-12-30T18:18:32Z"
    },
    "BOD": {
-    "prezzo": 44.98,
-    "ts": "2026-12-20T19:33:52Z"
+    "prezzo": 39.58,
+    "ts": "2026-12-30T18:18:32Z"
    },
    "BRI": {
     "prezzo": 46.18,
@@ -98,8 +98,8 @@
     "ts": "2026-12-20T15:32:23Z"
    },
    "CLJ": {
-    "prezzo": 44.98,
-    "ts": "2026-12-23T08:46:26Z"
+    "prezzo": 39.98,
+    "ts": "2026-12-30T18:18:32Z"
    },
    "CRL": {
     "prezzo": 55.98,
@@ -126,12 +126,16 @@
     "ts": "2026-12-24T17:43:25Z"
    },
    "EVN": {
-    "prezzo": 71.98,
-    "ts": "2026-12-28T17:46:00Z"
+    "prezzo": 63.38,
+    "ts": "2026-12-30T18:18:32Z"
    },
    "GDN": {
     "prezzo": 75.98,
     "ts": "2026-12-20T15:32:23Z"
+   },
+   "IAS": {
+    "prezzo": 81.23,
+    "ts": "2026-12-30T18:18:32Z"
    },
    "IBZ": {
     "prezzo": 62.27,
@@ -178,8 +182,8 @@
     "ts": "2026-12-22T13:06:38Z"
    },
    "OTP": {
-    "prezzo": 56.98,
-    "ts": "2026-12-20T19:33:52Z"
+    "prezzo": 43.58,
+    "ts": "2026-12-30T18:18:32Z"
    },
    "PMI": {
     "prezzo": 50.98,
@@ -262,8 +266,8 @@
     "ts": "2026-12-28T17:46:00Z"
    },
    "TSR": {
-    "prezzo": 52.98,
-    "ts": "2026-12-20T19:33:52Z"
+    "prezzo": 45.98,
+    "ts": "2026-12-30T18:18:32Z"
    },
    "VIE": {
     "prezzo": 45.98,
@@ -291,15 +295,13 @@
    }
   }
  },
- "cursori_google": {
-  "barcellona-un-weekend-b0254e": 39
- },
+ "cursori_google": {},
  "cursori_wizzair": {
-  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 117
+  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 25
  },
  "firme": {
-  "barcellona-ponte-del-1-maggio-de6e20": "7402af",
-  "barcellona-un-weekend-b0254e": "237a99",
+  "barcellona-ponte-del-1-maggio-de6e20": "338f1f",
+  "barcellona-un-weekend-b0254e": "264109",
   "ovunque-sotto-70-euro-maggio-luglio-8411bb": "27fb16"
  },
  "fonti": {
@@ -312,16 +314,16 @@
   "ryanair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-30T15:06:32Z",
+   "ultimo_controllo": "2026-12-30T18:18:32Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-30T15:06:32Z"
+   "ultimo_ok": "2026-12-30T18:18:32Z"
   },
   "wizzair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-30T15:06:32Z",
+   "ultimo_controllo": "2026-12-30T18:18:32Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-30T15:06:32Z"
+   "ultimo_ok": "2026-12-30T18:18:32Z"
   }
  },
  "ultimo_riepilogo": "2026-12-30"
