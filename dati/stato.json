@@ -138,8 +138,8 @@
     "ts": "2026-12-20T15:32:23Z"
    },
    "KRK": {
-    "prezzo": 58.98,
-    "ts": "2026-12-20T15:32:23Z"
+    "prezzo": 52.98,
+    "ts": "2026-12-30T15:06:32Z"
    },
    "KTW": {
     "prezzo": 50.98,
@@ -162,8 +162,8 @@
     "ts": "2026-12-20T15:32:23Z"
    },
    "MLA": {
-    "prezzo": 47.98,
-    "ts": "2026-12-20T15:32:23Z"
+    "prezzo": 42.98,
+    "ts": "2026-12-30T15:06:32Z"
    },
    "MRS": {
     "prezzo": 49.98,
@@ -190,16 +190,16 @@
     "ts": "2026-12-20T19:33:52Z"
    },
    "POZ": {
-    "prezzo": 52.98,
-    "ts": "2026-12-20T15:32:23Z"
+    "prezzo": 46.98,
+    "ts": "2026-12-30T15:06:32Z"
    },
    "PRG": {
     "prezzo": 62.3,
     "ts": "2026-12-20T15:32:23Z"
    },
    "REG": {
-    "prezzo": 49.98,
-    "ts": "2026-12-28T17:46:00Z"
+    "prezzo": 42.98,
+    "ts": "2026-12-30T15:06:32Z"
    },
    "RIX": {
     "prezzo": 106.19,
@@ -226,8 +226,8 @@
     "ts": "2026-12-21T07:32:44Z"
    },
    "STN": {
-    "prezzo": 67.98,
-    "ts": "2026-12-20T15:32:23Z"
+    "prezzo": 58.98,
+    "ts": "2026-12-30T15:06:32Z"
    },
    "SUF": {
     "prezzo": 45.98,
@@ -295,7 +295,7 @@
   "barcellona-un-weekend-b0254e": 39
  },
  "cursori_wizzair": {
-  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 81
+  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 117
  },
  "firme": {
   "barcellona-ponte-del-1-maggio-de6e20": "7402af",
@@ -312,16 +312,16 @@
   "ryanair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-30T06:20:50Z",
+   "ultimo_controllo": "2026-12-30T15:06:32Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-30T06:20:50Z"
+   "ultimo_ok": "2026-12-30T15:06:32Z"
   },
   "wizzair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-30T06:20:50Z",
+   "ultimo_controllo": "2026-12-30T15:06:32Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-30T06:20:50Z"
+   "ultimo_ok": "2026-12-30T15:06:32Z"
   }
  },
  "ultimo_riepilogo": "2026-12-30"
