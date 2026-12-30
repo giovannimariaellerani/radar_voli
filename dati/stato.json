@@ -26,9 +26,17 @@
     "prezzo": 54.98,
     "ts": "2026-12-20T15:55:12Z"
    },
+   "VCE|BCN|2027-04-08|2027-04-10": {
+    "prezzo": 65.98,
+    "ts": "2026-12-30T18:44:18Z"
+   },
    "VCE|BCN|2027-04-10|2027-04-13": {
     "prezzo": 61.98,
     "ts": "2026-12-30T18:32:20Z"
+   },
+   "VCE|BCN|2027-04-15|2027-04-17": {
+    "prezzo": 69.8,
+    "ts": "2026-12-30T18:44:18Z"
    },
    "VCE|BCN|2027-04-24|2027-04-26": {
     "prezzo": 65.27,
@@ -308,11 +316,11 @@
  },
  "cursori_google": {},
  "cursori_wizzair": {
-  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 99
+  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 7
  },
  "firme": {
-  "barcellona-16-19-aprile-1b3e1d": "338f1f",
-  "barcellona-un-weekend-b0254e": "264109",
+  "barcellona-16-19-aprile-1b3e1d": "8233b8",
+  "barcellona-un-weekend-b0254e": "8fc278",
   "ovunque-sotto-70-euro-maggio-luglio-8411bb": "27fb16"
  },
  "fonti": {
@@ -325,16 +333,16 @@
   "ryanair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-30T18:32:20Z",
+   "ultimo_controllo": "2026-12-30T18:44:18Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-30T18:32:20Z"
+   "ultimo_ok": "2026-12-30T18:44:18Z"
   },
   "wizzair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-30T18:32:20Z",
+   "ultimo_controllo": "2026-12-30T18:44:18Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-30T18:32:20Z"
+   "ultimo_ok": "2026-12-30T18:44:18Z"
   }
  },
  "ultimo_riepilogo": "2026-12-30"
