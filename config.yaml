@@ -50,7 +50,7 @@ ricerche:
   # ---------------------------------------------------------------
   # 1) META E DATE PRECISE
   # ---------------------------------------------------------------
-  - nome: Barcellona ponte del 1° maggio
+  - nome: Barcellona 16-19 aprile
     partenze: [VCE, TSF]
     destinazione: BCN
     andata: 2027-04-16
@@ -72,7 +72,7 @@ ricerche:
     andata_al: 2027-05-31      # ultima data utile per partire
     notti: [2, 3]              # quante notti: minimo e massimo
     giorni_partenza: [gio, ven, sab]  # facoltativo: lun mar mer gio ven sab dom
-    budget: 60
+    budget: 61                 # TEMPORANEO (30/12): per avvisare del volo a 60,68 €, poi torna a 60
     passeggeri: 2
     solo_diretti: true
 
