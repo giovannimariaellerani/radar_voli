@@ -1,11 +1,6 @@
 {
  "avvisi": {
-  "barcellona-ponte-del-1-maggio-de6e20": {
-   "VCE|BCN|2027-04-30|2027-05-03": {
-    "prezzo": 84.98,
-    "ts": "2026-12-20T15:32:23Z"
-   }
-  },
+  "barcellona-16-19-aprile-1b3e1d": {},
   "barcellona-un-weekend-b0254e": {
    "VCE|BCN|2027-03-06|2027-03-08": {
     "prezzo": 47.28,
@@ -30,6 +25,10 @@
    "VCE|BCN|2027-03-20|2027-03-23": {
     "prezzo": 54.98,
     "ts": "2026-12-20T15:55:12Z"
+   },
+   "VCE|BCN|2027-05-01|2027-05-04": {
+    "prezzo": 60.68,
+    "ts": "2026-12-30T18:24:51Z"
    }
   },
   "ovunque-sotto-70-euro-maggio-luglio-8411bb": {
@@ -154,8 +153,8 @@
     "ts": "2026-12-28T17:46:00Z"
    },
    "LCA": {
-    "prezzo": 81.98,
-    "ts": "2026-12-20T19:45:56Z"
+    "prezzo": 73.28,
+    "ts": "2026-12-30T18:24:51Z"
    },
    "MAD": {
     "prezzo": 49.98,
@@ -190,8 +189,8 @@
     "ts": "2026-12-28T17:46:00Z"
    },
    "PMO": {
-    "prezzo": 42.98,
-    "ts": "2026-12-20T19:33:52Z"
+    "prezzo": 35.58,
+    "ts": "2026-12-30T18:24:51Z"
    },
    "POZ": {
     "prezzo": 46.98,
@@ -226,8 +225,8 @@
     "ts": "2026-12-20T19:33:52Z"
    },
    "SSH": {
-    "prezzo": 95.98,
-    "ts": "2026-12-21T07:32:44Z"
+    "prezzo": 80.38,
+    "ts": "2026-12-30T18:24:51Z"
    },
    "STN": {
     "prezzo": 58.98,
@@ -250,8 +249,8 @@
     "ts": "2026-12-20T19:33:52Z"
    },
    "TLL": {
-    "prezzo": 85.98,
-    "ts": "2026-12-27T00:45:28Z"
+    "prezzo": 75.78,
+    "ts": "2026-12-30T18:24:51Z"
    },
    "TLS": {
     "prezzo": 61.98,
@@ -297,10 +296,10 @@
  },
  "cursori_google": {},
  "cursori_wizzair": {
-  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 25
+  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 62
  },
  "firme": {
-  "barcellona-ponte-del-1-maggio-de6e20": "338f1f",
+  "barcellona-16-19-aprile-1b3e1d": "338f1f",
   "barcellona-un-weekend-b0254e": "264109",
   "ovunque-sotto-70-euro-maggio-luglio-8411bb": "27fb16"
  },
@@ -314,16 +313,16 @@
   "ryanair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-30T18:18:32Z",
+   "ultimo_controllo": "2026-12-30T18:24:51Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-30T18:18:32Z"
+   "ultimo_ok": "2026-12-30T18:24:51Z"
   },
   "wizzair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-30T18:18:32Z",
+   "ultimo_controllo": "2026-12-30T18:24:51Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-30T18:18:32Z"
+   "ultimo_ok": "2026-12-30T18:24:51Z"
   }
  },
  "ultimo_riepilogo": "2026-12-30"

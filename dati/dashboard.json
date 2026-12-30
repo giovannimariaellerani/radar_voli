@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-30T18:18:32Z",
+ "aggiornato": "2026-12-30T18:24:51Z",
  "fonti": {
   "google": {
    "attiva": false,
@@ -14,18 +14,18 @@
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Ryanair",
-   "ultimo_controllo": "2026-12-30T18:18:32Z",
+   "ultimo_controllo": "2026-12-30T18:24:51Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-30T18:18:32Z"
+   "ultimo_ok": "2026-12-30T18:24:51Z"
   },
   "wizzair": {
    "attiva": true,
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Wizz Air",
-   "ultimo_controllo": "2026-12-30T18:18:32Z",
+   "ultimo_controllo": "2026-12-30T18:24:51Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-30T18:18:32Z"
+   "ultimo_ok": "2026-12-30T18:24:51Z"
   }
  },
  "impostazioni": {
@@ -62,11 +62,11 @@
    "budget": 90.0,
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza ven 16 apr 2027 · 3 notti · 2 persone · solo diretti",
-   "id": "barcellona-ponte-del-1-maggio-de6e20",
-   "media": 87.02,
-   "minimo": 84.98,
-   "n": 79,
-   "nome": "Barcellona ponte del 1° maggio",
+   "id": "barcellona-16-19-aprile-1b3e1d",
+   "media": 102.04,
+   "minimo": 102.04,
+   "n": 1,
+   "nome": "Barcellona 16-19 aprile",
    "offerte": [
     {
      "andata": "2027-04-16T20:05",
@@ -93,7 +93,7 @@
    "passeggeri": 2,
    "stato": "attiva",
    "tipo": "esatta",
-   "variazione_24h": 11.72
+   "variazione_24h": null
   },
   {
    "attuale": {
@@ -114,17 +114,17 @@
     "ritorno": "2027-05-04T17:50",
     "scali": 0,
     "sconto": 0.5,
-    "sotto_budget": false,
+    "sotto_budget": true,
     "valuta": "EUR",
     "voli": "FR866 / FR867"
    },
-   "budget": 60.0,
+   "budget": 61.0,
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza 29 mar – 31 mag 2027 · 2–3 notti · gio, ven, sab · 2 persone · solo diretti",
    "id": "barcellona-un-weekend-b0254e",
-   "media": 47.77,
+   "media": 47.93,
    "minimo": 46.28,
-   "n": 79,
+   "n": 80,
    "nome": "Barcellona un weekend",
    "offerte": [
     {
@@ -265,9 +265,9 @@
    "copertura_google": null,
    "descrizione": "TSF, VCE → ovunque · partenza 1 mag – 31 lug 2027 · 2–7 notti · 1 persona · solo diretti",
    "id": "ovunque-sotto-70-euro-maggio-luglio-8411bb",
-   "media": 32.06,
+   "media": 32.03,
    "minimo": 29.98,
-   "n": 79,
+   "n": 80,
    "nome": "Ovunque sotto 70 euro maggio-luglio",
    "offerte": [
     {
@@ -288,6 +288,27 @@
      "ritorno": "2027-05-07",
      "scali": 0,
      "sconto": 41.6,
+     "valuta": "EUR",
+     "voli": ""
+    },
+    {
+     "andata": "2027-05-05T08:15",
+     "citta": "Palermo (Sicilia)\r\n",
+     "compagnia": "Wizz Air",
+     "destinazione": "PMO",
+     "destinazione_nome": "Palermo (Sicilia)\r\n",
+     "fonte": "wizzair",
+     "giudizio": "Ottimo prezzo",
+     "link": "https://www.wizzair.com/it-it/booking/select-flight/VCE/PMO/2027-05-05/2027-05-12/1/0/0/null",
+     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMDUoAGoFEgNWQ0VyBRIDUE1PGhwSCjIwMjctMDUtMTIoAGoFEgNQTU9yBRIDVkNFQgEBSAGYAQE=&hl=it&curr=EUR",
+     "media_tratta": 52.41,
+     "nuova": false,
+     "origine": "VCE",
+     "paese": "it",
+     "prezzo": 35.58,
+     "ritorno": "2027-05-12T06:00",
+     "scali": 0,
+     "sconto": 32.1,
      "valuta": "EUR",
      "voli": ""
     },
@@ -563,27 +584,6 @@
      "sconto": 15.2,
      "valuta": "EUR",
      "voli": ""
-    },
-    {
-     "andata": "2027-05-19T17:00",
-     "citta": "Marsiglia",
-     "compagnia": "Ryanair",
-     "destinazione": "MRS",
-     "destinazione_nome": "Marsiglia",
-     "fonte": "ryanair",
-     "giudizio": "Ottimo prezzo",
-     "link": "https://www.ryanair.com/it/it/trip/flights/select?adults=1&teens=0&children=0&infants=0&dateOut=2027-05-19&dateIn=2027-05-25&isConnectedFlight=false&discount=0&isReturn=true&promoCode=&originIata=TSF&destinationIata=MRS",
-     "link_google": "https://www.google.com/travel/flights/search?tfs=GhwSCjIwMjctMDUtMTkoAGoFEgNUU0ZyBRIDTVJTGhwSCjIwMjctMDUtMjUoAGoFEgNNUlNyBRIDVFNGQgEBSAGYAQE=&hl=it&curr=EUR",
-     "media_tratta": 62.45,
-     "nuova": false,
-     "origine": "TSF",
-     "paese": "fr",
-     "prezzo": 45.98,
-     "ritorno": "2027-05-25T10:50",
-     "scali": 0,
-     "sconto": 26.4,
-     "valuta": "EUR",
-     "voli": "FR2960 / FR2959"
     }
    ],
    "passeggeri": 1,
