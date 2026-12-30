@@ -55,7 +55,7 @@ ricerche:
     destinazione: BCN
     andata: 2027-04-16
     ritorno: 2027-04-19        # togli questa riga per cercare solo l'andata
-    budget: 90                 # euro a persona, andata e ritorno
+    budget: 70                 # euro a persona, andata e ritorno
     passeggeri: 2
     solo_diretti: true
 
@@ -72,7 +72,7 @@ ricerche:
     andata_al: 2027-05-31      # ultima data utile per partire
     notti: [2, 3]              # quante notti: minimo e massimo
     giorni_partenza: [gio, ven, sab]  # facoltativo: lun mar mer gio ven sab dom
-    budget: 60
+    budget: 70
     passeggeri: 2
     solo_diretti: true
 
