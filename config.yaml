@@ -30,6 +30,10 @@
 #   notti: [2, 3]               con date flessibili: minimo e massimo
 #                               (senza = solo andata)
 #   giorni_partenza: [ven, sab] facoltativo: lun mar mer gio ven sab dom
+#   orari_andata: 5-15          facoltativo: il volo di andata parte
+#                               tra le 5 e le 15
+#   orari_ritorno: 15-24        facoltativo: il volo di ritorno parte
+#                               tra le 15 e mezzanotte
 #   budget: 60                  euro a persona, andata e ritorno
 #   passeggeri: 2               da 1 a 9 (se manca: 1)
 #   solo_diretti: false         anche voli con scalo (se manca: true)
@@ -55,6 +59,8 @@ ricerche:
     destinazione: BCN
     andata: 2027-04-16
     ritorno: 2027-04-19        # togli questa riga per cercare solo l'andata
+    orari_andata: 5-15         # facoltativo: andata in partenza tra le 5 e le 15
+    orari_ritorno: 15-24       # facoltativo: ritorno in partenza dalle 15 a mezzanotte
     budget: 70                 # euro a persona, andata e ritorno
     passeggeri: 2
     solo_diretti: true
@@ -72,6 +78,8 @@ ricerche:
     andata_al: 2027-05-31      # ultima data utile per partire
     notti: [2, 3]              # quante notti: minimo e massimo
     giorni_partenza: [gio, ven, sab]  # facoltativo: lun mar mer gio ven sab dom
+    orari_andata: 5-15         # facoltativo: andata in partenza tra le 5 e le 15
+    orari_ritorno: 15-24       # facoltativo: ritorno in partenza dalle 15 a mezzanotte
     budget: 70
     passeggeri: 2
     solo_diretti: true

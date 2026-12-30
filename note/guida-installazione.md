@@ -95,6 +95,7 @@ Il file `config.yaml` contiene tre ricerche di esempio, una per tipo: sostituisc
 | Solo andata | `andata` senza `ritorno` |
 | Date flessibili | `andata_dal`, `andata_al` e `notti: [2, 3]` |
 | Solo partenze di venerdì o sabato | `giorni_partenza: [ven, sab]` |
+| Partire la mattina e tornare la sera | `orari_andata: 5-15` e `orari_ritorno: 15-24` (ora di partenza di ciascun volo; 24 = mezzanotte) |
 | Tutti gli aeroporti di una città | `destinazione: LON` (anche PAR, MIL, ROM, BRU, STO, OSL, NYC, TYO) |
 | Tutte le mete di uno o più paesi | `destinazione: [Spagna, Portogallo]` (solo voli Ryanair) |
 | Qualsiasi meta | `destinazione: ovunque` |

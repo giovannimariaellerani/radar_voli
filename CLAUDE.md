@@ -26,7 +26,7 @@ pubblico `giovannimariaellerani/radar_voli`; la pagina con i grafici è su GitHu
 | `index.html` | Pagina dello storico: legge `data/dashboard.json` e `data/storico.csv` |
 | `.github/workflows/radar.yml` | Giro orario (cron `17 * * * *`), salvataggio dati, pubblicazione pagina |
 | `requirements.txt` | `fast-flights==3.1.0`, `primp==2.0.2`, `typing_extensions`, `PyYAML`, `requests`, `tzdata` |
-| `tests/test_radar.py` | 29 prove offline (nessuna rete), usano `tests/config_esempio.yaml` |
+| `tests/test_radar.py` | 32 prove offline (nessuna rete), usano `tests/config_esempio.yaml` |
 | `dati/` | Scritta solo dal bot su GitHub: `storico.csv`, `tratte.csv`, `stato.json`, `cache.json`, `dashboard.json` |
 | `note/` | Guida di installazione e registro di progetto (`note/registro.md` è il riferimento) |
 
@@ -95,6 +95,10 @@ e testi degli avvisi · invio Telegram · giro completo (`esegui`) · avvio (`ma
 - Giudizio rispetto alla media della tratta (partenze entro ±45 giorni, prezzi degli ultimi
   `giorni_media` giorni, almeno 3 prezzi): ≥35% *Affare eccezionale*, ≥20% *Ottimo prezzo*,
   ≥8% *Sotto la media*, oltre −8% *Nella media*, altrimenti *Sopra la media*.
+- Fasce orarie facoltative per ricerca (`orari_andata: 5-15`, `orari_ritorno: 15-24`, 24 = 23:59):
+  Ryanair le passa all'API, Wizz Air tiene solo i giorni in cui *tutti* i voli partono nella fascia
+  (il prezzo è il minimo del giorno, non si sa di quale volo), `Archivio.offerte` scarta le offerte
+  salvate con orario fuori fascia (senza orario si tengono). Entrano nella `firma` solo se presenti.
 - Un volo è da segnalare se costa ≤ budget, oppure ≥ `sotto_media_percento` sotto la media della sua
   tratta anche fuori budget.
 - Ogni volo (nelle ricerche "ovunque" e per paese: ogni meta) si segnala una volta; poi solo se scende
@@ -126,6 +130,7 @@ e testi degli avvisi · invio Telegram · giro completo (`esegui`) · avvio (`ma
 - API Ryanair verificate dal vivo il 20/12/2026: `market=it-it`, `durationFrom/To` = notti,
   `outboundDepartureDaysOfWeek=FRIDAY,SATURDAY` funziona, `arrivalCountryCode=es` funziona,
   `limit=100` viene rifiutato (`InvalidLimit`). HTTP 400/404 = tratta non servita (non è un guasto).
+  Filtro orari `outbound/inboundDepartureTimeFrom/To` (`05:00`, `15:00`, `23:59`) verificato il 30/12/2026.
 - API Wizz Air verificate dal vivo il 20/12/2026 (da un server di data center): `asset/map` e
   `search/timetable` rispondono senza iscrizione; `search/search` è protetta (Kasada, HTTP 429) e non
   si usa. Prezzi in euro anche per i ritorni da paesi senza euro; i giorni con `priceType` diverso da
@@ -138,8 +143,8 @@ Amadeus Self-Service (chiuso il 17/07/2026) · Kiwi Tequila (solo su invito) · 
 gratis al mese, troppo poche) · Skyscanner (solo partner approvati, ricontrollato il 20/12/2026) ·
 Travelpayouts (prezzi in cache, iscrizione: possibile aggiunta futura per "ovunque") · Volotea diretto
 (anti-robot Incapsula) · easyJet tariffe complete (`routepricing` vuoto senza browser; "Inspire me" dà
-solo date di esempio di sola andata) · AZair (risultati inaffidabili in automatico) · servizi Apify
-(a pagamento).
+solo date di esempio di sola andata) · AZair (risultati inaffidabili in automatico) · Vueling
+(Akamai) · Eurowings e Transavia (Cloudflare) · servizi Apify (a pagamento).
 
 ## Stato e prossimi passi
 
