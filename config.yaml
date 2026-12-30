@@ -53,10 +53,10 @@ ricerche:
   - nome: Barcellona ponte del 1° maggio
     partenze: [VCE, TSF]
     destinazione: BCN
-    andata: 2027-04-30
-    ritorno: 2027-05-03        # togli questa riga per cercare solo l'andata
+    andata: 2027-04-16
+    ritorno: 2027-04-19        # togli questa riga per cercare solo l'andata
     budget: 90                 # euro a persona, andata e ritorno
-    passeggeri: 1
+    passeggeri: 2
     solo_diretti: true
 
   # ---------------------------------------------------------------
@@ -68,7 +68,7 @@ ricerche:
   - nome: Barcellona un weekend
     partenze: [VCE, TSF]
     destinazione: BCN
-    andata_dal: 2027-03-01     # prima data utile per partire
+    andata_dal: 2027-03-29     # prima data utile per partire
     andata_al: 2027-05-31      # ultima data utile per partire
     notti: [2, 3]              # quante notti: minimo e massimo
     giorni_partenza: [gio, ven, sab]  # facoltativo: lun mar mer gio ven sab dom
