@@ -1,5 +1,5 @@
 {
- "aggiornato": "2026-12-30T18:24:51Z",
+ "aggiornato": "2026-12-30T18:32:20Z",
  "fonti": {
   "google": {
    "attiva": false,
@@ -14,18 +14,18 @@
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Ryanair",
-   "ultimo_controllo": "2026-12-30T18:24:51Z",
+   "ultimo_controllo": "2026-12-30T18:32:20Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-30T18:24:51Z"
+   "ultimo_ok": "2026-12-30T18:32:20Z"
   },
   "wizzair": {
    "attiva": true,
    "avvisato": false,
    "errori_consecutivi": 0,
    "etichetta": "Wizz Air",
-   "ultimo_controllo": "2026-12-30T18:24:51Z",
+   "ultimo_controllo": "2026-12-30T18:32:20Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-30T18:24:51Z"
+   "ultimo_ok": "2026-12-30T18:32:20Z"
   }
  },
  "impostazioni": {
@@ -59,13 +59,13 @@
     "valuta": "EUR",
     "voli": "FR776 / FR867"
    },
-   "budget": 90.0,
+   "budget": 70.0,
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza ven 16 apr 2027 · 3 notti · 2 persone · solo diretti",
    "id": "barcellona-16-19-aprile-1b3e1d",
    "media": 102.04,
    "minimo": 102.04,
-   "n": 1,
+   "n": 2,
    "nome": "Barcellona 16-19 aprile",
    "offerte": [
     {
@@ -118,13 +118,13 @@
     "valuta": "EUR",
     "voli": "FR866 / FR867"
    },
-   "budget": 61.0,
+   "budget": 70.0,
    "copertura_google": null,
    "descrizione": "VCE, TSF → BCN · partenza 29 mar – 31 mag 2027 · 2–3 notti · gio, ven, sab · 2 persone · solo diretti",
    "id": "barcellona-un-weekend-b0254e",
-   "media": 47.93,
+   "media": 48.09,
    "minimo": 46.28,
-   "n": 80,
+   "n": 81,
    "nome": "Barcellona un weekend",
    "offerte": [
     {
@@ -265,9 +265,9 @@
    "copertura_google": null,
    "descrizione": "TSF, VCE → ovunque · partenza 1 mag – 31 lug 2027 · 2–7 notti · 1 persona · solo diretti",
    "id": "ovunque-sotto-70-euro-maggio-luglio-8411bb",
-   "media": 32.03,
+   "media": 32.0,
    "minimo": 29.98,
-   "n": 80,
+   "n": 81,
    "nome": "Ovunque sotto 70 euro maggio-luglio",
    "offerte": [
     {
