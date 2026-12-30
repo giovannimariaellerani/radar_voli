@@ -258,6 +258,9 @@ class Ricerca:
     escludi: set[str] = field(default_factory=set)
     attiva: bool = True
     paesi: list[str] = field(default_factory=list)   # codici ISO, es. ["es", "pt"]
+    # Fasce orarie ("05:00", "15:00"): orario di partenza del volo di andata e di ritorno
+    orari_andata: tuple[str, str] | None = None
+    orari_ritorno: tuple[str, str] | None = None
     # Impronta di partenze, mete, date, notti...: se cambia, le offerte salvate
     # della ricerca si azzerano (lo storico invece resta, perché l'id dipende dal nome).
     firma: str = ""
@@ -299,6 +302,10 @@ class Ricerca:
             parti.append("solo andata")
         if self.giorni_partenza:
             parti.append(", ".join(GIORNI_IT[g] for g in self.giorni_partenza))
+        if self.orari_andata:
+            parti.append(f"andata {fmt_fascia(self.orari_andata)}")
+        if self.orari_ritorno:
+            parti.append(f"ritorno {fmt_fascia(self.orari_ritorno)}")
         parti.append("1 persona" if self.passeggeri == 1 else f"{self.passeggeri} persone")
         if self.solo_diretti:
             parti.append("solo diretti")
@@ -357,6 +364,52 @@ def _giorni(valore, nome: str, errori: list[str]) -> list[int] | None:
             continue
         giorni.append(GIORNI_IT.index(chiave))
     return sorted(set(giorni)) or None
+
+
+def _fascia(valore, campo: str, nome: str, errori: list[str]) -> tuple[str, str] | None:
+    """'5-15' (anche '5:30-15', '05:00-15:00' o [5, 15]) -> ('05:00', '15:00'); 24 = mezzanotte."""
+    if valore is None or valore == "":
+        return None
+    parti = (valore if isinstance(valore, list)
+             else re.split(r"\s*[-–]\s*", str(valore).strip()))
+    orari = []
+    for parte in parti if len(parti) == 2 else []:
+        m = re.fullmatch(r"(\d{1,2})(?:[:.](\d{2}))?", str(parte).strip())
+        if not m:
+            break
+        ore, minuti = int(m.group(1)), int(m.group(2) or 0)
+        if ore == 24 and minuti == 0:
+            orari.append("23:59")
+        elif ore < 24 and minuti < 60:
+            orari.append(f"{ore:02d}:{minuti:02d}")
+        else:
+            break
+    if len(orari) != 2 or orari[0] >= orari[1]:
+        errori.append(f"«{nome}»: «{campo}» deve essere una fascia di ore come 5-15 "
+                      "(dalle 5 alle 15; 24 = mezzanotte).")
+        return None
+    return orari[0], orari[1]
+
+
+def fmt_fascia(fascia: tuple[str, str]) -> str:
+    """('05:00', '15:00') -> '5–15'; ('05:30', '23:59') -> '5:30–24'."""
+    def ora(x: str) -> str:
+        if x == "23:59":
+            return "24"
+        h, m = x.split(":")
+        return str(int(h)) + ("" if m == "00" else f":{m}")
+    return f"{ora(fascia[0])}–{ora(fascia[1])}"
+
+
+def nella_fascia(quando: str | None, fascia: tuple[str, str] | None) -> bool:
+    """Vero se non c'è fascia o non si conosce l'orario ('2027-03-04' senza ora)."""
+    if not fascia or not quando or len(quando) < 16:
+        return True
+    return fascia[0] <= quando[11:16] <= fascia[1]
+
+
+def orari_ok(r: "Ricerca", o: "Offerta") -> bool:
+    return nella_fascia(o.andata, r.orari_andata) and nella_fascia(o.ritorno, r.orari_ritorno)
 
 
 def _ricerca(grezza: dict, indice: int, errori: list[str]) -> Ricerca | None:
@@ -440,6 +493,10 @@ def _ricerca(grezza: dict, indice: int, errori: list[str]) -> Ricerca | None:
     giorni = _giorni(grezza.get("giorni_partenza"), nome, errori)
     escludi = set(_codici(grezza.get("escludi") or [], "escludi", nome, errori)) \
         if grezza.get("escludi") else set()
+    orari_andata = _fascia(grezza.get("orari_andata"), "orari_andata", nome, errori)
+    orari_ritorno = _fascia(grezza.get("orari_ritorno"), "orari_ritorno", nome, errori)
+    if orari_ritorno and not notti and len(errori) == n_errori:
+        errori.append(f"«{nome}»: «orari_ritorno» serve solo se c'è il ritorno.")
 
     if len(errori) > n_errori:
         return None
@@ -448,6 +505,8 @@ def _ricerca(grezza: dict, indice: int, errori: list[str]) -> Ricerca | None:
                  bool(grezza.get("solo_diretti", True))]
     if paesi:
         parametri.append(paesi)
+    if orari_andata or orari_ritorno:   # solo se ci sono: le altre ricerche tengono la firma
+        parametri.append(["orari", orari_andata, orari_ritorno])
     return Ricerca(
         id=id_ricerca(nome),
         firma=impronta(parametri),
@@ -465,6 +524,8 @@ def _ricerca(grezza: dict, indice: int, errori: list[str]) -> Ricerca | None:
         escludi=escludi,
         attiva=bool(grezza.get("attiva", True)),
         paesi=paesi,
+        orari_andata=orari_andata,
+        orari_ritorno=orari_ritorno,
     )
 
 
@@ -734,7 +795,7 @@ class Archivio:
             if ora - da_iso(voce["ts"]) > FRESCHEZZA.get(voce["fonte"], timedelta(hours=6)):
                 continue
             o = Offerta.from_dict(voce["offerta"])
-            if o.andata[:10] < oggi or o.destinazione in r.escludi:
+            if o.andata[:10] < oggi or o.destinazione in r.escludi or not orari_ok(r, o):
                 continue
             o.nuova = ora - da_iso(voce.get("primo", voce["ts"])) <= timedelta(hours=24)
             attuale = migliori.get(o.chiave)
@@ -878,6 +939,7 @@ class Archivio:
 # ======================================================================
 
 BASE = "https://services-api.ryanair.com/farfnd/v4/"
+TUTTO_IL_GIORNO = ("00:00", "23:59")
 FINESTRA_GIORNI = 14   # il periodo si divide in blocchi: più date e più prezzi per la media
 GIORNI_EN = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"]
 
@@ -967,14 +1029,15 @@ class Ryanair:
         return compiti
 
     def parametri(self, r: Ricerca, c: Compito, oggi: date) -> tuple[str, dict]:
+        # Ryanair filtra da sé gli orari di partenza (verificato dal vivo il 30/12/2026)
         dal = date.fromisoformat(c.dal) if c.dal else max(r.andata_dal, oggi)
         al = date.fromisoformat(c.al) if c.al else r.andata_al
         p = {
             "departureAirportIataCode": c.origine,
             "outboundDepartureDateFrom": dal.isoformat(),
             "outboundDepartureDateTo": al.isoformat(),
-            "outboundDepartureTimeFrom": "00:00",
-            "outboundDepartureTimeTo": "23:59",
+            "outboundDepartureTimeFrom": (r.orari_andata or TUTTO_IL_GIORNO)[0],
+            "outboundDepartureTimeTo": (r.orari_andata or TUTTO_IL_GIORNO)[1],
             "market": "it-it",
             "language": "it",
             "adultPaxCount": r.passeggeri,
@@ -992,8 +1055,8 @@ class Ryanair:
         p.update({
             "inboundDepartureDateFrom": (dal + timedelta(days=a)).isoformat(),
             "inboundDepartureDateTo": (al + timedelta(days=b)).isoformat(),
-            "inboundDepartureTimeFrom": "00:00",
-            "inboundDepartureTimeTo": "23:59",
+            "inboundDepartureTimeFrom": (r.orari_ritorno or TUTTO_IL_GIORNO)[0],
+            "inboundDepartureTimeTo": (r.orari_ritorno or TUTTO_IL_GIORNO)[1],
             "durationFrom": a,
             "durationTo": b,
         })
@@ -1327,8 +1390,11 @@ class WizzAir:
         return self.interpreta(dati, r, c, oggi)
 
     @staticmethod
-    def _giorni(elenco) -> dict[str, tuple[float, str]]:
-        """giorno -> (prezzo, quando). 'quando' ha l'orario se quel giorno c'è un solo volo."""
+    def _giorni(elenco, fascia: tuple[str, str] | None = None) -> dict[str, tuple[float, str]]:
+        """giorno -> (prezzo, quando). 'quando' ha l'orario se quel giorno c'è un solo volo.
+
+        Il prezzo è il più basso del giorno e non si sa di quale volo sia: con una fascia
+        oraria si tengono solo i giorni in cui tutti i voli partono dentro la fascia."""
         giorni = {}
         for v in elenco or []:
             prezzo = v.get("price") or {}
@@ -1338,6 +1404,8 @@ class WizzAir:
                     or prezzo.get("currencyCode") != "EUR" or len(giorno) != 10):
                 continue
             orari = sorted(v.get("departureDates") or [])
+            if fascia and not (orari and all(nella_fascia(x[:16], fascia) for x in orari)):
+                continue
             quando = orari[0][:16] if len(orari) == 1 else giorno
             giorni[giorno] = (float(prezzo["amount"]), quando)
         return giorni
@@ -1345,8 +1413,8 @@ class WizzAir:
     def interpreta(self, dati: dict, r: Ricerca, c: Compito, oggi: date) -> list[Offerta]:
         """Unisce andate e ritorni secondo le notti della ricerca e tiene, per ogni
         settimana di partenza, la combinazione più economica (come fa Ryanair)."""
-        andate = self._giorni(dati.get("outboundFlights"))
-        ritorni = self._giorni(dati.get("returnFlights"))
+        andate = self._giorni(dati.get("outboundFlights"), r.orari_andata)
+        ritorni = self._giorni(dati.get("returnFlights"), r.orari_ritorno)
         migliori: dict[date, tuple[float, str, str | None]] = {}
         for giorno, (p_andata, q_andata) in andate.items():
             d = date.fromisoformat(giorno)
@@ -1537,9 +1605,10 @@ def _date(o: Offerta) -> str:
 
 
 def _date_brevi(o: Offerta) -> str:
+    """Date con l'orario, quando si conosce: 'sab 10 apr 20:10 → mar 13 apr 09:20'."""
     if not o.ritorno:
-        return fmt_quando(o.andata[:10])
-    return f"{fmt_quando(o.andata[:10])} → {fmt_quando(o.ritorno[:10])}"
+        return fmt_quando(o.andata)
+    return f"{fmt_quando(o.andata)} → {fmt_quando(o.ritorno)}"
 
 
 def _link(o: Offerta) -> str:

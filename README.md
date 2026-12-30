@@ -20,6 +20,8 @@ promemoria di tutti i campi.
 | `andata_dal` + `andata_al` | Finestra in cui puoi partire | `2027-03-01` / `2027-03-31` |
 | `notti` | Durata del viaggio, minimo e massimo (senza = solo andata) | `[2, 3]` |
 | `giorni_partenza` | Facoltativo: giorni in cui vuoi partire | `[ven, sab]` |
+| `orari_andata` | Facoltativo: fascia oraria di partenza del volo di andata (24 = mezzanotte) | `5-15` |
+| `orari_ritorno` | Facoltativo: fascia oraria di partenza del volo di ritorno | `15-24` |
 | `budget` | Euro a persona, andata e ritorno | `60` |
 | `passeggeri` | Da 1 a 9 (di default 1) | `2` |
 | `solo_diretti` | `true` o `false` (di default `true`) | `true` |

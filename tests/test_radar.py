@@ -777,3 +777,86 @@ def test_wizzair_nel_giro(cartella, capsys):
     dash = json.loads((cartella / "dati" / "dashboard.json").read_text())
     assert dash["fonti"]["wizzair"]["errori_consecutivi"] == 1
     assert dash["ricerche"][1]["attuale"]["prezzo"] == 41.0   # i prezzi letti restano validi
+
+
+# ---------------- fasce orarie ----------------
+from radar_voli import _date_brevi, fmt_fascia, nella_fascia  # noqa: E402
+
+FASCE = """
+  - nome: Barcellona weekend
+    partenze: [VCE]
+    destinazione: BCN
+    andata_dal: 2027-04-01
+    andata_al: 2027-05-31
+    notti: [2, 3]
+    budget: 70
+    orari_andata: {andata}
+    orari_ritorno: {ritorno}
+"""
+
+
+def test_fasce_orarie_lettura(tmp_path):
+    _, [r] = scrivi_config(tmp_path, FASCE.format(andata="5-15", ritorno="15-24"))
+    assert r.orari_andata == ("05:00", "15:00") and r.orari_ritorno == ("15:00", "23:59")
+    assert "andata 5–15 · ritorno 15–24" in r.descrizione()
+    _, [r2] = scrivi_config(tmp_path, FASCE.format(andata='"5:30 - 15"', ritorno="[14, 24]"))
+    assert r2.orari_andata == ("05:30", "15:00") and r2.orari_ritorno == ("14:00", "23:59")
+    assert fmt_fascia(r2.orari_andata) == "5:30–15"
+    # aggiungere le fasce cambia la firma (via le offerte salvate), non l'id (lo storico resta)
+    _, [senza] = scrivi_config(tmp_path, FASCE.split("    orari_andata")[0])
+    assert senza.id == r.id and senza.firma != r.firma and senza.orari_andata is None
+    for sbagliata in ("15-5", "mattina", "25-26", "5"):
+        with pytest.raises(ConfigError) as e:
+            scrivi_config(tmp_path, FASCE.format(andata=sbagliata, ritorno="15-24"))
+        assert "orari_andata" in str(e.value) and "5-15" in str(e.value)
+    with pytest.raises(ConfigError) as e:
+        scrivi_config(tmp_path, """
+  - nome: Solo andata
+    partenze: [VCE]
+    destinazione: BCN
+    andata: 2027-04-16
+    budget: 50
+    orari_ritorno: 15-24
+""")
+    assert "serve solo se c'è il ritorno" in str(e.value)
+
+
+def test_fasce_orarie_ryanair_e_wizzair():
+    _, (_, lon, _) = carica_config(ESEMPIO)
+    src = Ryanair(http_get=lambda url, p: RISPOSTA_REALE)
+    c = src.compiti(lon, OGGI)[0]
+    _, p = src.parametri(lon, c, OGGI)
+    assert (p["outboundDepartureTimeFrom"], p["outboundDepartureTimeTo"]) == ("00:00", "23:59")
+    fasce = dataclasses.replace(lon, orari_andata=("05:00", "15:00"),
+                                orari_ritorno=("15:00", "23:59"))
+    _, p = src.parametri(fasce, c, OGGI)
+    assert (p["outboundDepartureTimeFrom"], p["outboundDepartureTimeTo"],
+            p["inboundDepartureTimeFrom"], p["inboundDepartureTimeTo"]) == \
+        ("05:00", "15:00", "15:00", "23:59")
+    # Wizz Air: il sabato ci sono voli alle 7 e alle 18 e il prezzo è il più basso
+    # del giorno, senza sapere di quale volo: quei giorni si scartano
+    w = WizzAir(chiedi=WizzFinta())
+    [c] = w.compiti(fasce, OGGI)
+    assert [(o.andata, o.ritorno, o.prezzo) for o in w.esegui(fasce, c, OGGI)] == [
+        ("2027-03-19T07:00", "2027-03-22T21:00", 42.0),
+        ("2027-03-26T07:00", "2027-03-29T21:00", 44.0)]
+    mattina = dataclasses.replace(fasce, orari_ritorno=("05:00", "15:00"))
+    assert w.esegui(mattina, c, OGGI) == []   # i ritorni partono tutti alle 21
+
+
+def test_fasce_orarie_offerte_salvate_e_testi(tmp_path):
+    _, [r] = scrivi_config(tmp_path, FASCE.format(andata="5-15", ritorno="15-24"))
+    arc = Archivio(tmp_path / "dati")
+    ora = datetime(2026, 12, 30, 18, 0, tzinfo=timezone.utc)
+    sera = offerta(60.68, "2027-05-01T20:10", "2027-05-04T17:50", dest="BCN")
+    mattina = offerta(65.98, "2027-04-08T06:15", "2027-04-10T22:40", dest="BCN")
+    presto = offerta(50.0, "2027-04-15T06:15", "2027-04-18T09:20", dest="BCN")
+    senza_ora = offerta(55.0, "2027-04-22", "2027-04-25T21:00", dest="BCN")
+    arc.aggiorna(r.id, "ryanair", "c1", [sera, mattina, presto, senza_ora], ora)
+    # fuori fascia: partenza alle 20:10, ritorno alle 9:20; senza orario si tiene
+    assert [o.prezzo for o in arc.offerte(r, ora)] == [55.0, 65.98]
+    assert nella_fascia("2027-04-22", ("05:00", "15:00"))
+    assert not nella_fascia("2027-05-01T20:10", ("05:00", "15:00"))
+    # negli elenchi e nel riepilogo ora si vede anche l'orario
+    assert _date_brevi(mattina) == "gio 8 apr 06:15 → sab 10 apr 22:40"
+    assert _date_brevi(senza_ora) == "gio 22 apr → dom 25 apr 21:00"
