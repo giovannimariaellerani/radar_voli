@@ -320,7 +320,7 @@
  },
  "cursori_google": {},
  "cursori_wizzair": {
-  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 44
+  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 81
  },
  "firme": {
   "barcellona-16-19-aprile-1b3e1d": "8233b8",
@@ -337,16 +337,16 @@
   "ryanair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-30T21:21:31Z",
+   "ultimo_controllo": "2026-12-31T02:41:01Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-30T21:21:31Z"
+   "ultimo_ok": "2026-12-31T02:41:01Z"
   },
   "wizzair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2026-12-30T21:21:31Z",
+   "ultimo_controllo": "2026-12-31T02:41:01Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2026-12-30T21:21:31Z"
+   "ultimo_ok": "2026-12-31T02:41:01Z"
   }
  },
  "ultimo_riepilogo": "2026-12-30"
