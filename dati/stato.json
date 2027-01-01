@@ -173,8 +173,8 @@
     "ts": "2026-12-20T15:32:23Z"
    },
    "KUT": {
-    "prezzo": 109.98,
-    "ts": "2026-12-28T17:46:00Z"
+    "prezzo": 95.98,
+    "ts": "2027-01-01T22:44:50Z"
    },
    "LCA": {
     "prezzo": 73.28,
@@ -320,7 +320,7 @@
  },
  "cursori_google": {},
  "cursori_wizzair": {
-  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 8
+  "ovunque-sotto-70-euro-maggio-luglio-8411bb": 45
  },
  "firme": {
   "barcellona-16-19-aprile-1b3e1d": "8233b8",
@@ -337,16 +337,16 @@
   "ryanair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2027-01-01T16:45:38Z",
+   "ultimo_controllo": "2027-01-01T22:44:50Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2027-01-01T16:45:38Z"
+   "ultimo_ok": "2027-01-01T22:44:50Z"
   },
   "wizzair": {
    "avvisato": false,
    "errori_consecutivi": 0,
-   "ultimo_controllo": "2027-01-01T16:45:38Z",
+   "ultimo_controllo": "2027-01-01T22:44:50Z",
    "ultimo_errore": "",
-   "ultimo_ok": "2027-01-01T16:45:38Z"
+   "ultimo_ok": "2027-01-01T22:44:50Z"
   }
  },
  "ultimo_riepilogo": "2027-01-01"
